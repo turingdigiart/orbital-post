@@ -1,5 +1,6 @@
 let ready=false,dirty=true,index=0,map,angle,speed,flight,mode='aim',travel=0,flightAt=0,endAt=0,ticket=0;
-let sweeps=[],hover=null,grab=null,autoLast=null,solveNo=0,changed=false,hasStamp=false,soundOn=false,audioCtx,prevTick=-1;
+let sweeps=[],hover=null,grab=null,autoLast=null,solveNo=0,changed=false,hasStamp=false,prevTick=-1;
+const classicSound=createStudio('classic');
 const clone=m=>JSON.parse(JSON.stringify(m));
 const storageKey='gravity.post.local.v1';
 const delivered=Array(routes.length).fill(null);
@@ -24,23 +25,6 @@ function storeTrip(){
  delivered[index]={a:angle,v:speed,pos:map.planets.map(p=>[p.x,p.y])};
  try{localStorage.setItem(storageKey,JSON.stringify(delivered))}catch(e){}
  updateProgress();
-}
-function tone(freq,delay=0,len=.22,power=.042,type='sine',end=null){
- if(!soundOn||!audioCtx)return;
- const t=audioCtx.currentTime+delay,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
- osc.type=type;osc.frequency.setValueAtTime(freq,t);if(end)osc.frequency.exponentialRampToValueAtTime(end,t+len);
- gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(power,t+.019);gain.gain.exponentialRampToValueAtTime(.0001,t+len);
- osc.connect(gain);gain.connect(audioCtx.destination);osc.start(t);osc.stop(t+len+.1);
-}
-function music(notes,len=.48,gap=.09){notes.forEach((f,i)=>tone(f,i*gap,len,.044))}
-function toggleSound(){
- const btn=$('sound');
- try{
-  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-  if(soundOn){audioCtx.suspend();soundOn=false}else{audioCtx.resume();soundOn=true;music([392,523.25,659.25])}
-  btn.querySelector('use').setAttribute('href',soundOn?'#i-on':'#i-off');
-  btn.setAttribute('aria-pressed',String(soundOn));btn.title=soundOn?'关闭声音':'开启声音';btn.setAttribute('aria-label',btn.title);
- }catch(e){note('当前浏览器不支持音效','warn')}
 }
 function note(str,state='',sym='aim'){
  let b=$('report');b.dataset.state=state;
@@ -77,6 +61,7 @@ function syncUI(){
  dirty=true;
 }
 function newAim(manual=true){
+ if(mode==='hold')classicSound.freeze(false);
  ticket++;mode='aim';travel=0;hover=null;hasStamp=false;
  if(manual){autoLast=null;solveNo=0}
  flight=simulate(map,angle,speed,DT,true);forecast();syncSliders();syncUI();
@@ -88,11 +73,13 @@ function selectRoute(n){
  $('routeLabel').textContent='航线 '+pad(index+1)+' / 06';$('level').textContent=map.name;
  $('brief').textContent=briefs[index];
  field.setAttribute('aria-label','第'+(index+1)+'关，'+map.name+'。'+briefs[index]+'可用下方滑块调整发射角度和初速。');
- newAim();updateProgress();arrange();tone(391.99,0,.2,.026);
+ newAim();updateProgress();arrange();classicSound.frame({mode,index,speed});classicSound.effect('route',{id:index});
 }
 function setInputs(a,v){
  if(!ready||mode==='fly'||mode==='hold'||mode==='scan')return;
+ const aim=a!==angle;
  angle=Math.round(clamp(a,AMIN,AMAX)*10)/10;speed=Math.round(clamp(v,VMIN,VMAX));
+ classicSound.effect('adjust',{value:aim?(angle-AMIN)/(AMAX-AMIN):(speed-VMIN)/(VMAX-VMIN),pan:aim?-.22:.22});
  newAim();if(grab)field.style.cursor='grabbing';
 }
 function nudge(id,n){
@@ -108,7 +95,7 @@ function autoPilot(){
  if(mode==='fly'||mode==='hold'){newAim(false);return}
  const id=++ticket;mode='scan';travel=0;hover=null;grab=null;syncUI();sineFan();
  const variant=[0,2,1,3][solveNo++%4],it=search(map,variant,autoLast);
- note('正在试算航线…','fly','search');tone(330,0,.24,.023);
+ note('正在试算航线…','fly','search');classicSound.effect('scan');
  let started=performance.now(),last=0;
  function advanceScan(){
   if(id!==ticket)return;
@@ -128,9 +115,9 @@ function autoPilot(){
     const again=autoLast&&Math.abs(autoLast.a-r.solution.a)<.25&&Math.abs(autoLast.v-r.solution.v)<2;
     flight=r.solution;angle=flight.a;speed=flight.v;autoLast={a:angle,v:speed};
     note((again?'相近解':('试算 '+r.count.toLocaleString('en-US')+' 条'))+' · 预计 '+flight.t.toFixed(2)+' 秒送达','ok','check');
-    music([493.88,659.26],.4,.095);
+    classicSound.effect('found');
    }else{
-    autoLast=null;note('未找到可达航线，试试移动行星或重置','warn','search');tone(246,0,.4,.05,'sine',165);
+    autoLast=null;note('未找到可达航线，试试移动行星或重置','warn','search');classicSound.effect('lost');
    }
    syncSliders();syncUI();
   };
@@ -141,21 +128,21 @@ function autoPilot(){
 function launch(){
  if(!ready||mode==='scan'||grab)return;
  if(mode==='fly'){pauseFlight();return}
- if(mode==='hold'){mode='fly';flightAt=performance.now()-travel*1000;prevTick=-1;syncUI();return}
+ if(mode==='hold'){classicSound.freeze(false);mode='fly';flightAt=performance.now()-travel*1000;prevTick=-1;syncUI();return}
  if(mode==='landed'&&flight.kind==='arrive'){showReceipt(index);return}
  ticket++;flight=simulate(map,angle,speed,DT,true);
  travel=0;prevTick=-1;mode='fly';hasStamp=false;hover=null;flightAt=performance.now();
  note('飞行中 · 0.00 秒','fly','send');syncUI();
- tone(115,0,.9,.048,'triangle',453);tone(150,.02,.65,.052,'sine',72);
+ classicSound.effect('launch');
 }
 function pauseFlight(){
  if(mode!=='fly')return;
- mode='hold';note('已暂停 · '+travel.toFixed(2)+' 秒','fly','pause');syncUI();
+ mode='hold';classicSound.freeze(true);note('已暂停 · '+travel.toFixed(2)+' 秒','fly','pause');syncUI();
 }
 function advance(now){
  travel=clamp((now-flightAt)/1000,0,flight.t);
  let tick=Math.floor(travel*10);
- if(map.mark&&flight.stamp>=0&&travel>=flight.stamp&&!hasStamp){hasStamp=true;music([523.25,783.99],.44,.08)}
+ if(map.mark&&flight.stamp>=0&&travel>=flight.stamp&&!hasStamp){hasStamp=true;classicSound.effect('stamp',{pan:map.mark.x/W*2-1})}
  if(tick!==prevTick){
   let point=flight.pts[Math.min(Math.floor(travel/DT),flight.pts.length-1)];
   $('note').textContent=(hasStamp?'已盖邮戳':'飞行中')+' · '+travel.toFixed(1)+' 秒  /  速度 '+Math.round(point.v);
@@ -165,11 +152,11 @@ function advance(now){
  mode='landed';endAt=now;travel=flight.t;syncUI();
  if(flight.kind==='arrive'){
   storeTrip();note('投递成功 · 用时 '+flight.t.toFixed(2)+' 秒','ok','check');
-  music([392,493.88,587.33,783.99,987.77],.88,.112);
+  classicSound.effect('arrive');
   let id=++ticket;setTimeout(()=>{if(ticket===id)showReceipt(index)},pref.matches?90:1020);
  }else{
   const what={skip:'漏盖邮戳，先穿过金色四角星',out:'飞船飞出星图，换个角度再试',time:'飞行超时，试试提高初速',crash:'撞上行星了，再调一下角度'};
-  note(what[flight.kind]||'航行中止','warn','reset');tone(214,0,.53,.051,'triangle',68);
+  note(what[flight.kind]||'航行中止','warn','reset');classicSound.effect(flight.kind,{pan:flight.pts.at(-1).x/W*2-1});
   const id=++ticket;setTimeout(()=>{if(ticket===id){mode='aim';syncUI()}},840);
  }
 }
@@ -188,6 +175,7 @@ function dragStart(e){
  e.preventDefault();field.setPointerCapture(e.pointerId);
  grab={id:e.pointerId,mode:pick==='aim'?'aim':'body',p:pick,x:p.x,y:p.y,dx:pick.x-p.x,dy:pick.y-p.y,
        fromX:e.clientX,fromY:e.clientY,moved:false};
+ classicSound.effect('grab',{pan:p.x/W*2-1});
  hover=pick;dirty=true;field.style.cursor='grabbing';
 }
 function dragMove(e){
@@ -212,6 +200,7 @@ function dragMove(e){
   const q={x,y};
   if(obstacles.some(o=>dist(o,q)<r+o.r+12))return;
   b.x=x;b.y=y;changed=true;
+  classicSound.effect('drag',{value:1-y/H,pan:x/W*2-1});
   newAim();hover=b;field.style.cursor='grabbing';
   $('brief').textContent='星图已改变，可以重新自动寻路。';arrange();
  }
@@ -219,6 +208,7 @@ function dragMove(e){
 function dragEnd(e){
  if(!grab||e.pointerId!==grab.id)return;
  if(e.type==='pointerup'&&grab.moved)dragMove(e);
+ classicSound.effect('release');
  grab=null;hover=null;dirty=true;
  if(field.hasPointerCapture(e.pointerId))field.releasePointerCapture(e.pointerId);
  field.style.cursor='default';
@@ -229,11 +219,17 @@ function bind(){
  for(let b of document.querySelectorAll('.nudge'))b.onclick=()=>nudge(b.dataset.for,+b.dataset.dir);
  $('reset').onclick=()=>selectRoute(index);$('auto').onclick=autoPilot;$('launch').onclick=launch;
  $('prev').onclick=()=>selectRoute(index-1);$('next').onclick=()=>selectRoute(index+1);
- $('sound').onclick=toggleSound;
+ mountMixer(classicSound,{
+  classic:true,
+  begin(){pauseFlight();classicSound.freeze(false)},
+  end(){classicSound.freeze(mode==='hold')},
+  readScene:()=>({mode:'aim',index,speed})
+ });
  $('guide').onclick=()=>{pauseFlight();$('guideBox').showModal()};
  $('book').onclick=$('stamp').onclick=openAlbum;
  $('save').onclick=saveCard;
  $('edit').onclick=()=>{
+   classicSound.effect('select');
    let p=$('personal');p.hidden=!p.hidden;
    $('edit').querySelector('span').textContent=p.hidden?'写寄语':'完成';
    if(!p.hidden)$('words').focus();
@@ -270,7 +266,6 @@ function bind(){
    switch(e.code){
     case 'KeyA':autoPilot();break;
     case 'KeyR':selectRoute(index);break;
-    case 'KeyM':toggleSound();break;
     case 'Escape':if(mode==='fly'||mode==='hold'||mode==='scan')newAim(false);break;
    }
  });
@@ -287,4 +282,3 @@ async function init(){
  restore();bind();selectRoute(0);ready=true;fit();requestAnimationFrame(animate);
 }
 init().catch(e=>{$('note').textContent='加载未完成，请用新版浏览器重试';console.error(e)});
-

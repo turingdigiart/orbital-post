@@ -5,6 +5,7 @@ import {showBattle,missionLine,report} from './escort-ui.js'
 import {missions,drones} from './combat.js'
 import {openStore,equipped,totals,bank,numbers} from './career.js'
 import {starport} from './port.js'
+import {mountMixer} from '../sound/panel.js'
 const $=s=>document.getElementById(s),sel=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s))
 const shell=$('shell'),space=$('space'),digits=(v,n=2)=>String(Math.round(v)).padStart(n,'0')
 let eng,st,pad,frameId,last=0,prevTime=0,nFrames=0,low=0,fast=0,idleTimer=0,menuKind='',drag=null,starting=true,active=true,hide=false,shotHint=0,gameOverAt=-1
@@ -23,7 +24,7 @@ function syncSelection(){
 function enterPort(){
  closeMenu()
  releaseInputs()
- eng.pause(true)
+ eng.pause(true,false)
  $('ui').inert=true
 }
 function leavePort(){
@@ -193,7 +194,7 @@ function openMenu(type='pause',reason=''){
  if(!eng||starting||port?.active)return
  if(st.ended&&type!=='finish')type='finish';
  if(hide)toggleHud(false);
- eng.pause(true);releaseInputs();menuKind=type;$('veil').classList.add('show');$('ui').inert=true
+ eng.pause(true,type!=='finish');releaseInputs();menuKind=type;$('veil').classList.add('show');$('ui').inert=true
  $('menuHangar').hidden=!st.escort
  put('menuHangar',st.reach||st.ended?'返回机库':'放弃本段，回机库')
  $('manualText').hidden=type!=='help';$('close').hidden=type==='finish';$('finishText').replaceChildren();
@@ -214,6 +215,7 @@ function openMenu(type='pause',reason=''){
  }
  if(type==='finish'){
    $('report').hidden=true
+   if(st.reach)eng.sound.effect('report')
    let best=st.score;
    if(!st.escort)try{
     const id='op3d.circuit.'+st.chapter+(st.escort?'.escort':st.expert?'.express':'');best=Math.max(st.score,parseInt(localStorage.getItem(id)||'0',10)||0);localStorage.setItem(id,String(best))
@@ -269,11 +271,6 @@ function jumpTo(i){
  if(st.warpTime>=0){eng.reset(true,i);return}
  if(i===st.zone){eng.reset(true,i);return}
  eng.warpTo(i,true)
-}
-function toggleAudio(){
- let on=eng.sound.toggle(),a=$('audio');a.querySelector('use').setAttribute('href',on?'#ic-sound':'#ic-mute');a.setAttribute('aria-pressed',String(on))
- a.setAttribute('aria-label',on?'关闭声音':'开启声音');a.title=(on?'关闭':'开启')+'声音（M）'
- cameraHint(on?'声音已开启':'静音')
 }
 function toggleHud(force=!hide){
  hide=force;$('ui').classList.toggle('clean',hide);$('ui').inert=hide
@@ -363,7 +360,21 @@ function pointerEnd(e){
 }
 function setupInputs(){
  const bind=(s,f)=>{$(s).onclick=()=>{f();$(s).blur()}}
- bind('view',cycleCamera);bind('photo',photo);bind('audio',toggleAudio);bind('full',fullscreen)
+ bind('view',cycleCamera);bind('photo',photo);bind('full',fullscreen)
+ let resume=false
+ const mix=mountMixer(eng.sound,{
+  begin(){
+   resume=!st.paused
+   releaseInputs()
+   eng.pause(true,false)
+  },
+  end(){
+   if(resume)eng.pause(false)
+   else eng.sound.freeze(!!menuKind&&menuKind!=='finish')
+   last=performance.now()
+  },
+  readScene:()=>port.active?port.soundScene():{mode:'hangar',frame:st.setup.frame,weapon:st.setup.weapon}
+ })
  bind('watch',demo);bind('help',()=>openMenu('help'));bind('pause',()=>openMenu());bind('close',closeMenu);
  bind('take',driver);bind('menuMain',primaryMenu);bind('menuAlt',secondaryMenu);bind('showUI',()=>toggleHud(false));
  bind('rewind',turnBack);bind('rescue',turnBack)
@@ -440,7 +451,6 @@ function setupInputs(){
    case 'KeyP':openMenu();break
    case 'Escape':if(hide)toggleHud(false);else openMenu();break
    case 'KeyR':retry();break
-   case 'KeyM':toggleAudio();break
    case 'KeyV':st.auto?driver():demo();break
    case 'Digit1':case 'Digit2':case 'Digit3':jumpTo(Number(e.code.slice(-1))-1);break
    default:return
@@ -455,12 +465,11 @@ function setupInputs(){
  })
  document.addEventListener('visibilitychange',()=>{
    active=!document.hidden;last=performance.now();
-   if(!active){eng.resetControls();releaseInputs();eng.sound.freeze(true);if(!port.active&&!st.auto&&!menuKind&&!st.ended)openMenu()}
-   else eng.sound.freeze(st.paused)
+   if(!active){eng.resetControls();releaseInputs();if(!mix.open&&!port.active&&!st.auto&&!menuKind&&!st.ended)openMenu()}
  })
  window.addEventListener('blur',()=>{eng.resetControls();releaseInputs()})
  window.addEventListener('resize',()=>{eng.resize();if(st.paused&&!port.active)eng.draw(0)})
- space.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;put('loader','正在恢复图形设备…');$('startScreen').classList.remove('done')})
+ space.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;eng.sound.freeze(true);put('loader','正在恢复图形设备…');$('startScreen').classList.remove('done')})
  space.addEventListener('webglcontextrestored',()=>location.reload())
 }
 function loop(now){

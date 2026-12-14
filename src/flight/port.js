@@ -39,13 +39,14 @@ export function starport(eng,store,callbacks){
  function closeDialog(){
   waiting=null
   $('portConfirm').hidden=true
-  $('portPanel').inert=preview.inert=$('portClose').inert=false
+  $('portPanel').inert=preview.inert=$('portClose').inert=$('portMix').inert=false
  }
  function confirm(title,info,fn,importing=false){
+  eng.sound.effect('confirm')
   put('decisionTitle',title);put('decisionInfo',info)
   $('confirmImport').hidden=!importing;$('confirmBuy').hidden=importing
   $('portConfirm').hidden=false
-  $('portPanel').inert=preview.inert=$('portClose').inert=true
+  $('portPanel').inert=preview.inert=$('portClose').inert=$('portMix').inert=true
   waiting=fn;$('decline').focus({preventScroll:true})
  }
  function accept(){
@@ -87,7 +88,7 @@ export function starport(eng,store,callbacks){
    '<div class="itemActions"><button id="equip" '+(!rank||active===index?'disabled':'')+'>'+(active===index?'已装备':'装备')+'</button>'+
    '<button id="buy" '+(missing.length||!cost?'disabled':'')+'>'+action+(cost?'并装备':'')+'</button></div>'
   $('equip').onclick=()=>{
-   if(store.mutate(q=>selectPart(q,tab,index))){eng.sound.effect('bonus');stage.rotate(.47,0);render('已装备 '+entry.name)}
+   if(store.mutate(q=>selectPart(q,tab,index))){eng.sound.effect('equip');stage.rotate(.47,0);render('已装备 '+entry.name)}
    else message('当前无法装备，请检查存档。')
   }
   $('buy').onclick=()=>{
@@ -96,7 +97,7 @@ export function starport(eng,store,callbacks){
    const changes=stats(tab,index,Math.min(cap,rank+1)).map(([k,v,u])=>k+' '+v+u).join('　')
    const spend=()=>{
     if(store.mutate(q=>purchase(q,tab,index,rank))){
-     eng.sound.effect('clear');stage.rotate(.47,0)
+     eng.sound.effect('upgrade');stage.rotate(.47,0)
      render('已装备 '+entry.name+' '+(rank+1)+' 级')
     }else message('资源已变动，未扣费。')
    }
@@ -136,6 +137,7 @@ export function starport(eng,store,callbacks){
    '<div class="itemActions"><button id="exportPilot">导出存档</button><button id="choosePilot">导入存档</button></div>'+
    '<input type="file" id="importPilot" accept=".json,application/json" hidden></div>'
   $('exportPilot').onclick=()=>{
+   eng.sound.effect('save')
    const link=document.createElement('a'),url=URL.createObjectURL(new Blob([store.exportData()],{type:'application/json'}))
    link.href=url;link.download='orbital-post-v003-'+Date.now()+'.json'
    document.body.append(link);link.click();link.remove()
@@ -153,6 +155,7 @@ export function starport(eng,store,callbacks){
     const q=unpack(raw)
     confirm('替换当前存档？','当前已送达 '+p.cleared+' 关，持有 '+p.credits+' 星币。\n导入后已送达 '+q.cleared+' 关，持有 '+q.credits+' 星币。\n这会替换当前机库和全部中继进度。',()=>{
      if(store.importData(raw)){
+      eng.sound.effect('equip')
       level=Math.min(14,pilot().cleared);callbacks.choose(level)
       render('已恢复机库和中继进度。')
      }else message('导入失败，现有存档未变。')
@@ -175,6 +178,7 @@ export function starport(eng,store,callbacks){
  new ResizeObserver(updateOverflow).observe(pane)
  function switchTab(next){
   tab=next;index=owns(pilot(),tab)
+  eng.sound.effect('tab',{id:['ships','gear','map','save'].indexOf(tab)})
   render('',true)
  }
  function open(route='ships',mission=Math.min(14,pilot().cleared)){
@@ -201,9 +205,13 @@ export function starport(eng,store,callbacks){
   const el=e.target.closest('button')
   if(!el||el.disabled||waiting)return
   if(el.dataset.tab)switchTab(el.dataset.tab)
-  else if(el.dataset.item!=null){index=+el.dataset.item;render('',true)}
+  else if(el.dataset.item!=null){
+   index=+el.dataset.item;render('',true)
+   eng.sound.effect('preview',{...soundScene(),gear:tab==='gear'})
+  }
   else if(el.dataset.level!=null){
    level=+el.dataset.level
+   eng.sound.effect('select',{pan:(level%5-2)*.27})
    if(level<=pilot().cleared)callbacks.choose(level)
    render()
   }
@@ -213,9 +221,9 @@ export function starport(eng,store,callbacks){
  $('portClose').onclick=close
  $('decline').onclick=closeDialog
  $('confirmBuy').onclick=$('confirmImport').onclick=accept
- $('turnL').onclick=()=>stage.rotate(-.77,0)
- $('turnR').onclick=()=>stage.rotate(.77,0)
- $('resetView').onclick=()=>stage.reset()
+ $('turnL').onclick=()=>{stage.rotate(-.77,0);eng.sound.effect('rotate',{pan:-.56})}
+ $('turnR').onclick=()=>{stage.rotate(.77,0);eng.sound.effect('rotate',{pan:.56})}
+ $('resetView').onclick=()=>{stage.reset();eng.sound.effect('select')}
  preview.onpointerdown=e=>{
   if(e.target.closest('button')||drag||waiting)return
   drag={id:e.pointerId,x:e.clientX,y:e.clientY}
@@ -241,6 +249,13 @@ export function starport(eng,store,callbacks){
   if(store.changed()){closeDialog();message();if(show)header()}
  })
  message()
- return {open,close,key,draw:dt=>stage.draw(dt,preview.getBoundingClientRect()),message,
+ function soundScene(){
+  return {mode:'hangar',frame:tab==='ships'?index:pilot().frame,weapon:tab==='gear'?index:pilot().weapon}
+ }
+ function draw(dt){
+  stage.draw(dt,preview.getBoundingClientRect())
+  if(!$('mixPanel')?.open)eng.sound.frame(soundScene())
+ }
+ return {open,close,key,draw,message,soundScene,
   get active(){return show},get scene(){return stage},get selected(){return level},get tab(){return tab}}
 }

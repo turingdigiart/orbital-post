@@ -73,3 +73,19 @@
 - **Root cause** — The virtual entry resolved imports from the flight source directory. A static reader resolved the same text from the physical test directory.
 - **Fix** — Resolve the virtual imports from the test directory and write the actual relative paths to the three game modules. Re-run the integrity check and all tests on an isolated index export.
 - **Boundary** — The test bundle uses the production simulation with a display stub. It remains separate from the standalone browser game.
+
+## Flight and Classic v004
+
+### A silent first preview or a previous game's cue in the mixer
+
+- **Symptom** — The first hangar tap could cut its own engine preview short. Opening the mixer during a jump left a future sweep audible, and a delayed Classic search completion could play over a sample.
+- **Root cause** — A fresh scene transition incorrectly treated the first preview as stale. Pausing the simulation did not remove the voices, delayed returns or asynchronous UI completion already scheduled on the audio clock.
+- **Fix** — Clear old previews on departure. Save the scene's audio state on mixer entry, release the active graph, fade out both reflection taps, and accept only preview and enable events while the mixer is open. Restore the saved transition state and release auditions on exit. Each new sample replaces the previous one.
+- **Boundary** — The solver can finish behind the panel. Its result stays available. A held Classic flight requires an explicit resume. Existing campaign, rewind and save behavior is unchanged.
+
+### Muted buses affecting music-only playback
+
+- **Symptom** — An inaudible alert or heavy transient could reduce the music level and occupy scarce voices after its group was turned down to zero.
+- **Root cause** — The bus gain was applied downstream of event scheduling and the ducking envelope.
+- **Fix** — Reject muted events before synthesizing them. When a group reaches zero, release its voices and returns, and restore the other buses after a muted effects cue. Compare music-only output under simulated event traffic with an otherwise identical render.
+- **Boundary** — The score still responds to flight and combat state. Browser floating-point summation may produce tiny differences between identical renders. The regression checks peak and RMS difference, plus the scheduled voice count.

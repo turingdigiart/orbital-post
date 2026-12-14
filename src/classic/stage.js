@@ -75,9 +75,14 @@ let lastFrame=0;
 function animate(now){
  if(ready&&!document.hidden&&!document.querySelector('dialog[open]')){
    if(mode==='fly')advance(now);
+   if(classicSound.enabled){
+    const point=mode==='fly'?flight.pts[Math.min(Math.floor(travel/DT),flight.pts.length-1)]:null;
+    const x=point?clamp(point.x/W*2-1,-1,1):0;
+    const near=point?1-clamp(Math.min(...map.planets.map(p=>dist(point,p)-p.r))/170,0,1):0;
+    classicSound.frame({mode,index,travel,x,near,speed:point?point.v:speed});
+   }
    const live=mode==='fly'||mode==='scan'||grab||mode==='landed'&&now<endAt+1400;
    if(live||dirty||(!pref.matches&&now-lastFrame>1000/28)){draw(now);lastFrame=now;dirty=false;}
  }
  requestAnimationFrame(animate);
 }
-

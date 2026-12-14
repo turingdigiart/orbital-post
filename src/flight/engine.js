@@ -74,7 +74,7 @@ export function makeEngine(canvas,events,display=graphics){
    events('chapter',i)
  }
  function reset(auto,chapter=0,startCam=false,expert=st.expert,escort=false){
-  resetControls()
+  resetControls();sound.clear?.()
   st.escort=!auto&&!!escort;st.expert=!st.escort&&!auto&&!!expert;st.dispatch=-1
   st.auto=auto;st.ended=false;st.paused=false;st.startScore=0;st.score=0;st.bestCombo=0;st.chapter=chapter;st.stageDone=0;
   st.camera=auto?3:(st.camera===1?1:0);st.elapsed=0;st.reach=false;st.chain=0;st.assist=auto?0:3.5;st.intro=auto;st.thump=0;control.zoom=1;
@@ -90,6 +90,7 @@ export function makeEngine(canvas,events,display=graphics){
   st.camFocus=auto?-.6:.36;st.camLean=0;st.camFov=auto?52:58;
   readySnap=true;
   events('mode',auto)
+  if(!auto)sound.effect('launch')
  }
  function escort(level=0,setup=starter,checkpoint=null){
   const m=missions[level]
@@ -106,12 +107,12 @@ export function makeEngine(canvas,events,display=graphics){
    st.camLean=Math.atan2(Math.sin(st.camLean),Math.cos(st.camLean))
    if(st.camera===1&&id!==1){st.camRad=11.9;st.camElev=.264;st.camTheta=0}
    if(id===2){control.az=st.camTheta-.39;control.el=clamp(st.camElev,.19,.78);control.autoSpin=true}
-   st.camera=(id+4)%4;st.viewAge=0;control.zoom=1;st.aberr=.31;events('camera',st.camera)
+   st.camera=(id+4)%4;st.viewAge=0;control.zoom=1;st.aberr=.31;sound.effect('camera',{id:st.camera});events('camera',st.camera)
  }
  function roll(dir=0){
    if(st.ended||st.paused||st.rewinding||st.warpTime>=0||st.t-st.rollTime<1.37||st.charge<10&&!st.auto)return false
    st.rollTime=st.t;st.rollDir=dir||((st.dx>=0)?-1:1);if(!st.auto)st.charge=Math.max(0,st.charge-10)
-   st.aberr=.31;sound.effect('roll');events('roll',st.rollDir);return true
+   st.aberr=.31;sound.effect('roll',{pan:st.rollDir*.92});events('roll',st.rollDir);return true
  }
  function warpTo(i,skip=false){
   if(st.warpTime>=0||st.ended)return
@@ -127,7 +128,7 @@ export function makeEngine(canvas,events,display=graphics){
   st.auto=false;st.intro=false;st.viewAge=0;st.camera=st.camera===1?1:0;st.assist=2.5;
   st.chapter=st.zone;st.score=0;st.bestCombo=0;st.combo=0;st.startScore=0;events('mode',false);
  }
- function pause(value){st.paused=value;resetControls();sound.freeze(value)}
+ function pause(value,quiet=value){st.paused=value;resetControls();sound.freeze(quiet)}
  function rewind(){
    if(st.paused||!history.start())return false
    resetControls();fx.reset();lights.impulse.intensity=0
@@ -153,7 +154,7 @@ export function makeEngine(canvas,events,display=graphics){
    g.passed=true;st.lastGate=g.id;
    if(d<g.r){
     g.got=true;st.cleared++;st.combo++;st.bestCombo=Math.max(st.combo,st.bestCombo)
-    const precise=d<g.r*.38;
+    const precise=d<g.r*.38,shieldBefore=st.shield;
     st.perfect+=precise?1:0;
     const amount=(precise?240:120)*Math.min(5,1+Math.floor((st.combo-1)/3))+(st.hot>.55?50:0)
     if(!st.auto){st.score+=amount;if(st.combo%5===0)st.shield=Math.min(3,st.shield+1)}
@@ -161,9 +162,11 @@ export function makeEngine(canvas,events,display=graphics){
     st.shock=0;st.pulse=.94;st.aberr=.42;st.thump=1.07;st.shake=.06;
     fx.burst(g.pos,g.rot,st.path.spec.accent,147,8,16,.99,st.speed*.82)
     signal(st.path.spec.accent,g.pos.clone().addScaledVector(V(0,1,-.58).applyQuaternion(g.rot),3),144,26)
-    sound.effect('gate',st.combo);cue('pass',precise,amount)
+    sound.effect('gate',{combo:st.combo,precise,pan:(g.x-st.x)/g.r})
+    if(st.shield>shieldBefore)sound.effect('restore')
+    cue('pass',precise,amount)
    }else{
-    st.combo=0;st.justMiss=1.06;st.charge=clamp(st.charge-5,0,100);cue('miss',d);
+    st.combo=0;st.justMiss=1.06;st.charge=clamp(st.charge-5,0,100);sound.effect('miss',{pan:(g.x-st.x)/7});cue('miss',d);
    }
  }
  function combatEvent(type,e,points=0){
@@ -173,16 +176,18 @@ export function makeEngine(canvas,events,display=graphics){
     fx.burst(pos,q,hue,death?168:14,death?e.r:1,death?19:6,death?.75:.21,st.speed*.84)
     if(death){signal(hue,pos,160,22);st.shake=Math.max(st.shake,e.type==='crown'?.28:.11)}
    }
-   if(type==='destroy'||type==='warn'||type==='shot'||type==='spark'||type==='incoming'||type==='evade')sound.effect(type)
+   if(type==='shot')sound.effect(type,{id:e,weapon:st.setup.weapon,heat:st.combat.heat})
+   else sound.effect(type,{type:e?.type,chief:e?.chief?e.type:undefined,pan:((e?.x??st.x)-st.x)/16})
    cue(type,e,points)
  }
  function hurt(pos){
+   const hull=st.escort&&st.shield<=0
    if(st.shield>0)st.shield--
    else if(st.escort)st.combat.hull--
    if(st.escort)st.combat.taken++
    st.damage=1;st.shake=st.escort?.46:.62;st.combo=0;st.impactTime=st.t;st.speed*=st.escort?.78:.57;st.charge=Math.max(0,st.charge-8)
    fx.burst(pos,orientation,0xff5b19,112,4,12,.74,st.speed*.96)
-   sound.effect('hit');cue('hit',st.shield)
+   sound.effect('hit',{hull});cue('hit',st.shield)
    if(st.escort?st.combat.hull<=0:st.shield<=0)finish(false,st.escort?'hull':'shield')
  }
  function collide(dt){
@@ -203,7 +208,7 @@ export function makeEngine(canvas,events,display=graphics){
        st.charge=clamp(st.charge+13,0,100);
        st.pulse=.31;signal(0xffbb36,packet.pos,137,17)
        fx.burst(packet.pos,packet.rot,0xffbb29,74,2.42,8,.75,st.speed*.76)
-       sound.effect('bonus');cue('card',st.mail)
+       sound.effect('bonus',{pan:(packet.x-st.x)/packet.r});cue('card',st.mail)
       }
     }
    }
@@ -212,11 +217,11 @@ export function makeEngine(canvas,events,display=graphics){
      d.passed=true;const gap=distAt(d)-d.r;
      if(gap<1.21&&!st.auto){
       if(st.t-st.rollTime<=.773||st.t-st.impactTime<1.14){
-       if(st.t-st.rollTime<=.773){st.score+=250;cue('dodge',250)}
+       if(st.t-st.rollTime<=.773){st.score+=250;sound.effect('evade',{pan:(d.x-st.x)/7});cue('dodge',250)}
       }else{
        hurt(d.pos);if(st.ended)return
       }
-     }else if(gap>=1.21&&gap<3&&!st.auto){st.score+=65;cue('edge',65)}
+     }else if(gap>=1.21&&gap<3&&!st.auto){st.score+=65;sound.effect('edge',{pan:(d.x-st.x)/7});cue('edge',65)}
     }
    }
    if(st.escort){
@@ -233,7 +238,7 @@ export function makeEngine(canvas,events,display=graphics){
       if(st.path.spec.final)finish(true,'delivery')
       else{
        st.nextCheckpoint=totals(st)
-       cue('relay',st.nextCheckpoint)
+       sound.effect('relay');cue('relay',st.nextCheckpoint)
        warpTo(missions[st.level].sections[st.leg+1].zone)
       }
      }
@@ -275,7 +280,7 @@ export function makeEngine(canvas,events,display=graphics){
        terrain(st.targetZone,true);st.intro=false
        st.score=st.auto?0:st.score;
      }
-     if(w>=2.69){st.warpTime=-1;st.warp=0;st.flash=0;st.jump=false;st.skip=false;cue('emerge',st.zone)}
+     if(w>=2.69){st.warpTime=-1;st.warp=0;st.flash=0;st.jump=false;st.skip=false;sound.effect('emerge');cue('emerge',st.zone)}
    }
    previous.x=st.x;previous.y=st.y;previous.s=st.s
    let wantsBoost=false;
@@ -287,7 +292,7 @@ export function makeEngine(canvas,events,display=graphics){
    if(st.charge<=0)st.empty=true;
    if(st.charge>=18)st.empty=false;
    const fast=wantsBoost&&!st.empty&&!teleport;
-   if(fast!==usingFast){if(fast)sound.effect('boost');usingFast=fast}
+   if(fast!==usingFast){sound.effect(fast?'boost':'glide',{frame:st.setup.frame});usingFast=fast}
    if(!teleport)st.charge=clamp(st.charge+(fast?-24.5:8.33)*dt,0,100)
    st.hot=approach(st.hot,fast?1:0,fast?3.41:2.62,dt);
    let cruise=st.escort?st.path.spec.speed+st.setup.speed:(st.auto?73:laneSpeed)+st.zone*4;
@@ -425,7 +430,7 @@ export function makeEngine(canvas,events,display=graphics){
    if(st.paused)return
    simulate(dt)
    draw(dt);
-   sound.frame(st.speed,-st.bank,st.hot,st.warp,st.zone)
+   sound.frame(st)
  }
  function aimInfo(){
    let g=st.path.gates[st.lastGate+1];if(!g)return null

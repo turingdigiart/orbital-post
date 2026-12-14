@@ -61,11 +61,24 @@ The other flight modes are available from the tour. **Enter** starts the standar
 
 Open `dist/引力邮局.html` for the original puzzle. Drag the aim handle or adjust the angle and speed. Press A for route search, Space to launch, R to restart.
 
+## Sound and listening (v004)
+
+Both pages generate the score, motor beds and effects in Web Audio. The pages contain no recorded sounds or external music. The first visit starts muted. Use **M** or the speaker button to toggle sound. A stored preference to play still waits for a user gesture on the page. Text input, composition and browser shortcuts keep their normal behavior.
+
+Use the sliders button beside the speaker to adjust master, music, engine and effects levels. Press **G** during the tour and choose **试听** in the hangar to try all three hulls and all three emitters before unlocking them. Listening costs no currency and changes no equipment. In Classic, try the launch, stamp and letter samples. Engine volume covers launch and propulsion. A muted group stays muted when another group is adjusted. If the master or every group is at zero, explicitly enabling sound restores an audible starting level.
+
+Opening the mixer releases steering and shooting inputs. Its audition replaces earlier preview sounds, with a short release. The flight view resumes on close. Classic leaves an interrupted flight on hold until the player presses Space or Continue. Outside the mixer, pause, an inactive window or a hidden document silences the game. Music and environmental sounds follow the active sector, cockpit and nearby opponents in Flight and the route, approach and speed in Classic. Browsers without a stereo panner use a centred signal.
+
+The separate keys `orbital-post.mix.flight.v1` and `orbital-post.mix.classic.v1` store only volume and mute preferences when local storage is available. The pilot, checkpoints, postcard progress and save export formats are unchanged. The game still works when audio or storage is unavailable.
+
+The shared code lives in `src/sound/`. A seeded noise generator and additive periodic waves feed three buses. Up to 36 transient voices share a priority queue. Engine and environmental layers use a fixed set of nine continuous sources for Flight and six for Classic. A compressor, low-frequency filter and soft ceiling protect the summed output. The music scheduler follows audio time and skips missed notes after a slow frame.
+
 ## Verification
 
 - `npm test` checks both assembled pages, inline resources and script syntax. A separate integrator checks Classic trajectories. The flight suite covers all 75 layouts, successful deliveries, missed objectives, combat rewind, pause, retries, settlement and a complete career from an empty save.
-- `node test/check.cjs --baseline` rebuilds both games in memory and checks SHA-256 against Flight v003 and the original Classic. Earlier flight digests remain as historical references.
+- `node test/check.cjs --baseline` rebuilds both games in memory and checks SHA-256 against Flight and Classic v004. Earlier digests remain as historical references.
 - After building, `npm run test:browser` opens both offline files through public controls in a fresh browser context. It exercises menus, a real export and import of a first-clear profile, purchase, reload, launch, fire, cockpit view, rewind, narrow screens, the timed challenge and Classic delivery. Microsoft Edge is the default. Set `BROWSER_CHANNEL=chrome` or `BROWSER_PATH` to use an existing local Chromium browser. The test never installs a browser.
+- After building, `npm run test:audio` renders both editions through a real browser audio graph. It checks first-tap preview, stereo, focus and pause, missing audio support, voice limits, mixer isolation, mute recovery and separate preferences. It uses the same local browser selection as the browser suite.
 - `npm run test:balance` flies three independent campaigns using only earned funds. It also tries seven control profiles across all missions, using two seeds for the variable profiles and one for idle and fire-only. Pass a higher count with `npm run test:balance -- 8`. See the [development notes](docs/DEV_EXPERIENCE.md).
 
 The seeded runs without boost with the starter craft and planned upgrades took about 122–124, 150–152 and 176–179 seconds per mission in the three groups. The first mission took 124.23 seconds. The last took 169.79 seconds in the fast ship, 176.25 in the balanced ship and 183.33 in the heavy ship. All three paths cleared all 15 missions without repeating a stage for funds. The starter setup with no upgrades first failed on mission 10. These are repeatable engine simulations with programmed steering and rendering skipped. Times depend on flight style, acceleration and retries. Physical phones were outside the browser test.

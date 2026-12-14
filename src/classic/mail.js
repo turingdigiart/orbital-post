@@ -94,7 +94,7 @@ function openAlbum(){
   }else{const tag=document.createElement('span');tag.className='unclaimed';tag.textContent='待投递';box.append(tag)}
   wrap.append(box);
  });
- $('album').showModal();
+ $('album').showModal();classicSound.effect('album');
 }
 let cardIndex=0,inAlbum=false;
 function drawPostcard(){
@@ -151,10 +151,10 @@ function showReceipt(i,archived=false){
  cardIndex=i;inAlbum=archived;$('personal').hidden=true;$('words').value='';$('chars').textContent='0 / 42';
  $('edit').querySelector('span').textContent='写寄语';
  $('onward').querySelector('span').textContent=archived||i===5?'航线册':'下一站';
- drawPostcard();$('receipt').showModal();
+ drawPostcard();$('receipt').showModal();classicSound.effect('letter');
 }
 function saveCard(){
+ classicSound.effect('save');
  const link=document.createElement('a');link.download='引力邮局-'+pad(cardIndex+1)+'-'+routes[cardIndex].name+'.png';
  link.href=$('postcard').toDataURL('image/png');document.body.append(link);link.click();link.remove();
 }
-
