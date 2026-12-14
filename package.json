@@ -1,0 +1,22 @@
+{
+  "name": "orbital-post",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Two standalone offline games: a WebGL space courier and a gravity puzzle.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "test": "node test/check.cjs && node test/classic.cjs",
+    "test:browser": "node test/browser.cjs"
+  },
+  "dependencies": {
+    "three": "0.171.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright-core": "1.62.1"
+  }
+}

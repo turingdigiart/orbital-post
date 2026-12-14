@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"/>
+<meta name="theme-color" content="#050d17">
+<title>引力邮局 3D · 深空飞行</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2308172a'/%3E%3Cpath fill='%23fe6a34' d='M4 45 56 8 43 54 30 38 18 51 23 32Z'/%3E%3Cpath fill='%23fff' d='M9 31 42 13 20 31Z'/%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body>
+<svg id="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="ic-logo" viewBox="0 0 76 48"><path d="m8 22 36-12-17 12zm-5 7h17l-6 4H0zm10 12L69 4 50 45l-8-13 11-15-16 14z" fill="currentColor"/><path d="m34 35 6 1-13 9z" fill="white"/></symbol>
+<symbol id="ic-mute" viewBox="0 0 24 24"><path d="M11 4 6 9H3v6h3l5 5zm5 5 6 6m0-6-6 6"/></symbol>
+<symbol id="ic-sound" viewBox="0 0 24 24"><path d="M11 4 6 9H3v6h3l5 5zM15 8a5 5 0 0 1 0 8m3-11a9 9 0 0 1 0 14"/></symbol>
+<symbol id="ic-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.1"/><path d="M9.2 9a2.8 2.8 0 1 1 4.6 2.1c-1 .72-1.8 1.25-1.8 2.95M12 17v.1"/></symbol>
+<symbol id="ic-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3.6"/></symbol>
+<symbol id="ic-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+<symbol id="ic-cam" viewBox="0 0 24 24"><rect x="2.6" y="5" width="12.9" height="14" rx="2"/><path d="m15.5 10 5.9-3.2v10.4l-5.9-3.1"/></symbol>
+<symbol id="ic-photo" viewBox="0 0 24 24"><path d="M5 6.5h2.5L9 4h6l1.5 2.5H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="ic-play" viewBox="0 0 24 24"><path d="m5 4 14 8-14 8z" fill="currentColor" stroke-width="1.2"/></symbol>
+<symbol id="ic-auto" viewBox="0 0 24 24"><path d="M4 18 12 3l8 15-8-4zM12 14v6"/></symbol>
+<symbol id="ic-go" viewBox="0 0 24 24"><path d="m3 5 7 7-7 7m9-14 7 7-7 7" stroke-width="2.9"/></symbol>
+<symbol id="ic-turn" viewBox="0 0 24 24"><path d="M20 5v6h-6M20 11a8 8 0 1 0-1.1 5.4M8 12l4 2 4-2-4-1.5Z"/></symbol>
+<symbol id="ic-clock" viewBox="0 0 24 24"><path d="M3.4 4.6v5h5m-5 0A9 9 0 1 1 4 16M12 6.7v5.6l3.5 2.1"/></symbol>
+<symbol id="ic-flash" viewBox="0 0 24 24"><path d="m14 2-11 12h7l-1 8 12-13h-8Z" fill="currentColor" stroke-width="1.15"/></symbol>
+<symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 5 3 8 8 10 5-2 8-5 8-10V6z"/></symbol>
+<symbol id="ic-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="ic-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM4 7l8 6 8-6"/></symbol>
+<symbol id="ic-boost" viewBox="0 0 24 24"><path d="m5 18 7-6 7 6M5 10l7-6 7 6" stroke-width="2.6"/></symbol>
+</defs></svg>
+<div id="shell" data-mode="auto">
+ <canvas id="space" aria-label="可操作的三维深空邮路。WASD 或方向键移动，Shift 加速，空格翻滚，C 换视角。" role="img"></canvas>
+ <div id="startScreen"><div class="crest"><svg><use href="#ic-logo"/></svg></div><strong>引力邮局</strong><span id="loader">正在启动飞行系统</span><div id="loadMeter"><div></div></div></div>
+ <div id="ui">
+  <header>
+    <div id="signature"><svg aria-hidden="true"><use href="#ic-logo"/></svg><div>引力邮局<span>ORBITAL POST</span></div></div>
+    <nav id="chapters" aria-label="切换星域">
+     <button data-zone="0" title="跃迁到熔金星环（1）"><b>01</b> 星环</button><em></em>
+     <button data-zone="1" title="跃迁到冰海天桥（2）"><b>02</b> 冰海</button><em></em>
+     <button data-zone="2" title="跃迁到引力深渊（3）"><b>03</b> 黑洞</button>
+    </nav>
+    <nav id="tools" aria-label="飞行选项">
+     <button id="view" aria-label="切换镜头" title="切换镜头（C）"><svg><use href="#ic-cam"/></svg><span id="camText">电影</span></button>
+     <button id="audio" aria-label="开启声音" title="开启声音（M）" aria-pressed="false"><svg><use href="#ic-mute"/></svg></button>
+     <button id="photo" aria-label="保存当前画面" title="保存无界面飞行照片（K）"><svg><use href="#ic-photo"/></svg></button>
+     <button id="full" aria-label="切换全屏" title="切换全屏（F）"><svg><use href="#ic-full"/></svg></button>
+     <button id="help" aria-label="飞行指南" title="飞行指南（?）"><svg><use href="#ic-help"/></svg></button>
+     <button id="pause" aria-label="暂停飞行" title="暂停（P）"><svg><use href="#ic-pause"/></svg></button>
+    </nav>
+  </header>
+  <section id="runInfo" class="manual">
+   <span id="score">000000</span><span class="combo" id="combo"></span>
+   <div class="shields"><svg><use href="#ic-shield"/></svg><i></i><i></i><i></i></div>
+   <button id="rewind" disabled title="每段可回溯一次，最多 3 秒（T）"><svg><use href="#ic-clock"/></svg><span id="rewindName">时间回溯</span><kbd>T</kbd></button>
+  </section>
+  <section id="remaining" hidden><span>极限　·　目标 10 门</span><strong id="seconds"></strong><em>s</em></section>
+  <section id="left">
+   <div class="auto">
+    <div id="pilot"><i></i><i></i><i></i><i></i><strong>自动驾驶</strong><span class="hyphen"></span><span id="region">AMBER RINGS</span></div>
+    <h1 id="zoneName">熔金星环</h1>
+    <div id="playModes">
+     <button class="cta" id="take"><svg><use href="#ic-go"/></svg>开始挑战 <kbd>Enter</kbd></button>
+     <button id="expert" title="极限模式（X） · 限时穿过至少 10 座移动星门"><svg><use href="#ic-flash"/></svg>极限<kbd>X</kbd></button>
+    </div>
+   </div>
+   <div class="manual">
+    <div class="bar-name" id="sectorName">01 &nbsp; 熔金星环</div>
+    <div class="rings"><strong id="tally">00</strong><small>/ 12 星门</small><span class="parcel"><svg><use href="#ic-mail"/></svg><span id="delivered">0</span></span></div>
+    <div id="flightTrack" aria-label="星门记录"></div>
+    <button id="watch" title="回到自动驾驶"><svg><use href="#ic-auto"/></svg>自动驾驶</button>
+   </div>
+  </section>
+  <section id="right" aria-label="速度与推进器能量">
+   <div class="tach"><b id="speed">079</b><small>m/s</small></div>
+   <div id="energy"><i></i></div>
+   <div class="bar-name"><span id="accelerating">推进能量</span><span id="percent">100%</span></div>
+  </section>
+  <div id="keys">
+   <span class="auto"><em>拖动环视</em><em><kbd>C</kbd> 镜头</em><em><kbd>H</kbd> 隐藏界面</em></span>
+   <span class="manual"><em><kbd>WASD</kbd> 移动</em><em><kbd>Shift</kbd> 加速</em><em><kbd>空格</kbd> 翻滚</em></span>
+  </div>
+  <div id="touch" class="manual"><button id="turbo"><svg><use href="#ic-boost"/></svg>加速</button><button id="roll"><svg><use href="#ic-turn"/></svg>翻滚</button></div>
+  <div id="reticle" hidden><svg viewBox="-23 -23 46 46"><path d="M-20 0h11m18 0h11M0-20v8m0 24v8"/><circle r="7.5"/><circle r="1.5" fill="currentColor"/></svg></div>
+  <div id="waypoint" hidden><span></span></div>
+  <div id="lead" hidden><svg viewBox="-16 -16 32 32"><path d="M0-11 11 0 0 11-11 0Z"/><circle r="1.5" fill="currentColor"/></svg></div>
+  <div id="heading" hidden><svg><use href="#ic-go"/></svg></div>
+  <div id="message" role="status" aria-live="polite"><b></b><span></span></div>
+  <div id="hint" class="manual"></div>
+  <div id="jump"><span>星 域 跃 迁</span><strong id="jumpName"></strong></div>
+  <div id="chrono" hidden><svg><use href="#ic-clock"/></svg>时间回溯 <b id="backSeconds">−0.0 s</b></div>
+  <div id="dragRing"><i></i></div>
+  <div id="cameraHint"></div>
+ </div>
+ <button id="showUI" aria-label="显示界面" hidden>显示界面</button>
+ <button id="report" hidden>查看成绩 <svg><use href="#ic-go"/></svg></button>
+ <div id="veil"><section id="menu" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+   <button id="close" aria-label="关闭菜单"><svg><use href="#ic-close"/></svg></button>
+   <div class="overline" id="subhead">ORBITAL POST　 /　 FLIGHT GUIDE</div>
+   <h2 id="menuTitle">飞行指南</h2>
+   <div id="manualText">
+    <p>沿三维航线自动向前飞。每段有 <b>12 座星门</b>，穿过至少 <b>8 座</b> 即可过关。金色信封可以加分、补充能量。</p>
+    <p>让准星落入光环中央。越接近中心，分数越高。连过 5 座星门恢复一格护盾。带红色警示圈的陨石会损伤护盾，翻滚可以躲避。</p>
+    <p>每段可<b>回溯一次</b>。按 T 或点护盾下方的时钟，退回最多 3 秒。得分、信件、护盾也随之恢复到当时的状态。</p>
+    <p>自动驾驶时按 <b>X</b> 或点「极限」，可挑战移动星门。每段要在倒计时内穿过至少 10 座并飞抵终点。白色菱形预估你按当前速度抵达时的星门中心，尽量对准它。</p>
+    <div class="hintTable">
+     <div><kbd>W A S D</kbd> 或方向键<span>上下左右移动</span></div>
+     <div><kbd>Shift</kbd> 长按<span>消耗能量加速</span></div>
+     <div><kbd>空格</kbd> 或 <kbd>Q</kbd> <kbd>E</kbd><span>翻滚闪避</span></div>
+     <div><kbd>C</kbd> <kbd>H</kbd> <kbd>K</kbd><span>换镜头、隐藏界面、拍照</span></div>
+     <div><kbd>P</kbd> <kbd>R</kbd> <kbd>M</kbd><span>暂停、重试、声音</span></div>
+    </div>
+    <p class="mouseGuide">挑战时按住左键拖动来驾驶。按住右键环视，滚轮缩放。自动驾驶中按 1、2、3 可直接换星域。</p>
+    <p class="fingerGuide">用左手拖动星空来驾驶，右手加速或翻滚。自动驾驶时可拖动画面环视。点上方的星域名称直接跃迁。</p>
+   </div>
+   <div id="finishText"></div>
+   <button id="rescue" hidden><svg><use href="#ic-clock"/></svg><span>回到 3 秒前</span><kbd>T</kbd></button>
+   <footer><button id="menuMain" class="cta"><svg><use href="#ic-play"/></svg><span>继续飞行</span></button><button id="menuAlt">重新挑战</button></footer>
+ </section></div>
+</div>
+<script>/*JS*/</script>
+</body></html>

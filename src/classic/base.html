@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081b2b">
+<meta name="description" content="一艘送信的小飞船，六条由引力画出的邮路。可拖动星球、自动寻路、收藏航线明信片。离线单机游戏。">
+<title>引力邮局 · Orbital Post</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Crect width='60' height='60' rx='12' fill='%230b1c2f'/%3E%3Ccircle fill='%23ff7846' cx='30' cy='30' r='17'/%3E%3Cellipse transform='rotate(-28 30 30)' cx='30' cy='30' rx='29' ry='6' stroke='%23fff6d9' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<style>/*--css--*/</style>
+</head>
+<body>
+<svg class="svgLibrary" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs>
+ <symbol id="i-logo" viewBox="0 0 66 48">
+  <path fill="#ff7547" d="M17 24a17 17 0 1 1 34 0 17 17 0 1 1-34 0"/>
+  <path fill="#ffbe77" d="M17 24A17 17 0 0 1 43 9Q24 10 17 31Z"/>
+  <path d="M15 21 2 24M14 16l-8 2m12-8-5 1" stroke="currentColor" stroke-linecap="round" stroke-width="2.7"/>
+  <path d="M16 26C0 37 3 41 23 35Q42 29 55 19C67 9 60 8 51 10" fill="none" stroke="#102438" stroke-width="5.5"/>
+  <path d="M15.5 26C0 37 3 41 23 35Q42 29 55 19C67 9 60 8 51 10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+  <path fill="currentColor" d="m53 29 1.5 4.8 4.8 1.5-4.8 1.5L53 42l-1.5-5.2-5.1-1.5 5.1-1.5Z"/>
+ </symbol>
+ <symbol id="i-book" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 17h16M8 3v14M11.5 7h5v5h-5z"/></symbol>
+ <symbol id="i-off" viewBox="0 0 24 24"><path d="M11 4 6 9H3v6h3l5 5zM16 9l6 6m0-6-6 6"/></symbol>
+ <symbol id="i-on" viewBox="0 0 24 24"><path d="M11 4 6 9H3v6h3l5 5zM15.7 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/></symbol>
+ <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.8 2.8 0 1 1 4.5 2.2C12.8 12 12 12.3 12 14M12 17h.01"/></symbol>
+ <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+ <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.5 7M3 4v6h6"/></symbol>
+ <symbol id="i-cross" viewBox="0 0 24 24"><path d="m5 5 14 14m-14 0L19 5"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="4.5" cy="18" r="2.25"/><path d="M7 18h9.5a3.5 3.5 0 0 0 0-7h-9a3 3 0 0 1 0-6h3M17 2l1.25 3.7L22 7l-3.75 1.25L17 12l-1.25-3.75L12 7l3.75-1.3Z"/></symbol>
+ <symbol id="i-send" viewBox="0 0 24 24"><path d="M21.4 2.7 2.8 10.5q-.8.4 0 .7l7.4 2.6 2.6 7.4q.3.9.7 0l7.9-18.5ZM10.2 13.8 21.4 2.7"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="m6 3 14 9-14 9z"/></symbol>
+ <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+ <symbol id="i-pencil" viewBox="0 0 24 24"><path d="m17 3 4 4L8 20l-5 1 1-5ZM14 6l4 4"/></symbol>
+ <symbol id="i-angle" viewBox="0 0 24 24"><path d="M21.5 19H2.6L17 5M13 19a10 10 0 0 0-3-7.3"/></symbol>
+ <symbol id="i-speed" viewBox="0 0 24 24"><path d="M6 18a9 9 0 1 1 12 0M12 5v2M4 13h2m12 0h2M7 7.5l1 1m4 4.5 4-5"/><circle cx="12" cy="13" r="1.3"/></symbol>
+ <symbol id="i-aim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-move" viewBox="0 0 24 24"><path d="M2 12h20M12 2v20M9 5l3-3 3 3M5 9l-3 3 3 3m14-6 3 3-3 3M9 19l3 3 3-3"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5.5 5.5L20 6.5"/></symbol>
+ <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+ <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+ </defs>
+</svg>
+<div id="app">
+ <div id="sky">
+  <header>
+   <div class="brand"><svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg><div>引力邮局<small>ORBITAL POST</small></div></div>
+   <nav aria-label="游戏选项">
+    <button id="book" title="自由选关，查看已投递的明信片"><svg class="icon"><use href="#i-book"/></svg>航线册 <span id="progress">0 / 6</span></button>
+    <span class="sep"></span>
+    <button id="sound" class="tool" title="开启声音" aria-label="开启声音" aria-pressed="false"><svg class="icon"><use href="#i-off"/></svg></button>
+    <button id="guide" class="tool" title="玩法说明" aria-label="玩法说明"><svg class="icon"><use href="#i-help"/></svg></button>
+   </nav>
+  </header>
+  <main id="stage">
+   <canvas id="field" role="img" aria-label="互动星图。拖动飞船的方向箭头可以瞄准，拖动行星可以改变引力场。"></canvas>
+   <div id="titlebox">
+    <div class="routenum"><span id="routeLabel">航线 01 / 06</span><span class="title-rule"></span><button id="prev" class="tool" title="上一关" aria-label="上一关"><svg class="icon"><use href="#i-left"/></svg></button><button id="next" class="tool" title="下一关" aria-label="下一关"><svg class="icon"><use href="#i-right"/></svg></button></div>
+    <h1 id="level">落日来信</h1>
+    <p id="brief">借行星引力，把信送进青色光环。</p>
+   </div>
+   <button id="stamp" title="打开航线册" aria-label="打开航线册，选择其他航线"><canvas id="artStamp" width="420" height="260"></canvas></button>
+   <div class="status">
+    <div id="report" role="status" aria-live="polite"><svg class="icon"><use href="#i-aim"/></svg><span id="note"></span></div>
+    <div id="actions">
+     <span id="tip"><svg class="icon"><use href="#i-move"/></svg>拖动行星可改变航线</span>
+     <button id="reset" title="恢复本关星图和初始参数（R）"><svg class="icon"><use href="#i-reset"/></svg>重置</button>
+    </div>
+   </div>
+  </main>
+ </div>
+ <section id="deck" aria-label="发射控制">
+  <div class="stripe"></div>
+  <div class="deck-inner">
+   <div class="setting" id="angleBox">
+    <div class="reading"><label for="angle"><svg class="icon"><use href="#i-angle"/></svg>发射角度</label><output id="degrees" for="angle">36.0°</output></div>
+    <div class="adjust"><button class="nudge" aria-label="角度减少 0.1 度" data-for="angle" data-dir="-1"><svg class="icon"><use href="#i-minus"/></svg></button><input id="angle" type="range" min="-72" max="78" step="0.1" value="36"><button class="nudge" aria-label="角度增加 0.1 度" data-for="angle" data-dir="1"><svg class="icon"><use href="#i-plus"/></svg></button></div>
+   </div>
+   <div class="setting" id="speedBox">
+    <div class="reading"><label for="speed"><svg class="icon"><use href="#i-speed"/></svg>初始速度</label><output id="velocity" for="speed">194</output></div>
+    <div class="adjust"><button class="nudge" aria-label="初速减少 1" data-for="speed" data-dir="-1"><svg class="icon"><use href="#i-minus"/></svg></button><input id="speed" type="range" min="88" max="324" step="1" value="194"><button class="nudge" aria-label="初速增加 1" data-for="speed" data-dir="1"><svg class="icon"><use href="#i-plus"/></svg></button></div>
+   </div>
+   <div id="buttons">
+    <button id="auto" class="btn" title="在当前星图搜索航线（A）"><svg class="icon"><use href="#i-search"/></svg><span>自动寻路</span></button>
+    <button id="launch" class="btn primary" title="发射飞船（空格）"><svg class="icon"><use href="#i-send"/></svg><span>发射</span></button>
+   </div>
+  </div>
+ </section>
+</div>
+<dialog id="guideBox" aria-labelledby="guideTitle">
+ <div class="stripe"></div>
+ <div class="dialog-content">
+  <button class="close tool" aria-label="关闭说明"><svg class="icon"><use href="#i-cross"/></svg></button>
+  <div class="eyebrow">ORBITAL POST &nbsp; / &nbsp; 飞行手册</div>
+  <h2 id="guideTitle">怎么把信送到？</h2>
+  <div class="step"><svg class="icon"><use href="#i-angle"/></svg><p><b>瞄准，再发射</b>拖动飞船前的箭头，或调整角度和速度。虚线是预计航迹，飞船离港后只能靠引力转向。让它飞进信封外的青色光环。</p></div>
+  <div class="step"><svg class="icon"><use href="#i-mail"/></svg><p><b>穿过四角星，盖上邮戳</b>从第三关开始，先穿过金色四角星，再抵达收信环。星环只是尘埃，可以穿过，行星本体要绕开。</p></div>
+  <div class="step"><svg class="icon"><use href="#i-search"/></svg><p><b>给电脑换道题</b>拖动行星重新布置星图，再点「自动寻路」。电脑会试算不同的角度和速度。自定义布局可能无解，点「重置」可恢复。</p></div>
+  <details><summary>计算方法与快捷键</summary>
+   <p>简化的二维引力模型。行星固定，飞船视作质点，按距离平方反比叠加引力。用速度 Verlet 法每秒计算 120 步，最长飞行 12 个模拟秒。速度单位是星图格每秒，屏幕旋转时角度仍以原星图向右为 0°。自动寻路先粗略搜索，再在候选区域细搜，最后用飞行步长复算。搜索结果不保证全局最优。</p>
+   <p>方向键微调角度和初速，按住 Shift 加大步幅。A 自动寻路，空格发射或暂停，R 重置，M 切换音效，Esc 关闭窗口。页面只在本机记录投递进度。自写卡片只保存在你下载的图片中。</p>
+  </details>
+  <button class="btn primary dismiss">开始投递<svg class="icon"><use href="#i-arrow"/></svg></button>
+ </div>
+</dialog>
+<dialog id="album" aria-labelledby="albumTitle">
+ <div class="stripe"></div>
+ <div class="dialog-content">
+  <button class="close tool" aria-label="关闭航线册"><svg class="icon"><use href="#i-cross"/></svg></button>
+  <div class="eyebrow">ORBITAL POST &nbsp; / &nbsp; <span id="completeCount"></span></div>
+  <h2 id="albumTitle">航线册</h2>
+  <div id="collection"></div>
+ </div>
+</dialog>
+<dialog id="receipt" aria-label="投递成功明信片">
+ <button class="close tool" aria-label="收起明信片"><svg class="icon"><use href="#i-cross"/></svg></button>
+ <canvas id="postcard" width="1600" height="1050" role="img" aria-label="航迹明信片"></canvas>
+ <div id="personal" hidden><label for="words">明信片寄语</label><input id="words" maxlength="42" placeholder="写一句想寄出的话" autocomplete="off"><span id="chars">0 / 42</span></div>
+ <div class="card-actions">
+  <button class="btn compact" id="edit"><svg class="icon"><use href="#i-pencil"/></svg><span>写寄语</span></button>
+  <button class="btn compact" id="save"><svg class="icon"><use href="#i-download"/></svg><span>保存明信片</span></button>
+  <button class="btn compact primary" id="onward"><span>下一站</span><svg class="icon"><use href="#i-arrow"/></svg></button>
+ </div>
+</dialog>
+<noscript>请在浏览器中启用 JavaScript 来运行引力邮局。</noscript>
+<script>
+"use strict";
+/*--js--*/
+</script>
+</body>
+</html>
