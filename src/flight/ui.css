@@ -229,3 +229,189 @@ h2{font-size:30px;letter-spacing:.11em;font-weight:750;transform:skew(-7deg);mar
  .tach b{font-size:35px}#watch{margin-top:4px;font-size:12px}
 }
 
+
+/* Escort controls share the existing flight instruments. */
+#shell:not(.escorting) .battleOnly{display:none!important}
+#escort{background:#ff8750;color:#100f17;letter-spacing:.07em}
+#escort:hover{background:#ffaf76}
+#take{background:#0c2135b8;color:white;border:1px solid #ffffff78;clip-path:none;border-radius:3px}
+#take:hover{background:#24517d}
+#take kbd{border-color:#fff7;color:#fff}
+#escortTask{position:absolute;top:calc(env(safe-area-inset-top) + clamp(87px,13vh,151px));right:var(--edge);text-align:right;letter-spacing:.045em}
+#escortTask>div{display:flex;gap:1.2em;justify-content:flex-end;align-items:center;font-size:clamp(13px,.95vw,21px)}
+#missionName{color:var(--tint)}
+#escortTask>strong{display:block;font-size:clamp(17px,1.55vw,28px);margin:5px 0 10px}
+#escortTask .complete{color:#92ffbd}
+#fireState i{width:86px;height:6px;background:#fff3;transform:skewX(-20deg)}
+#fireState b{display:block;background:#ffe3a1;width:100%;height:100%;transform-origin:left}
+#fireState.vent{color:#ff8664}
+#fireState.vent b{background:#ff8664}
+#hull{display:flex;gap:5px;align-items:center;margin-top:4px;font:600 11px var(--type);color:#ffc793}
+#hull i{height:5px;width:clamp(24px,2.39vw,42px);transform:skewX(-21deg);background:currentColor}
+#hull i.dead{opacity:.2;color:#e82943}
+#alarm{position:absolute;top:28%;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:700;color:#ffd8c5;letter-spacing:.12em;font-size:clamp(12px,1vw,19px);background:linear-gradient(90deg,transparent,#7d1629c9 16%,#7d1629c9 84%,transparent);padding:.3em 2.1em;border-block:1px solid #ff93764d}
+#alarm.advice{color:#fff2b5;background:#140f22a6;border-color:#ffeb9370}
+#targetLock{position:absolute;left:0;top:0;color:#ff774d;filter:drop-shadow(0 1px 2px #140a22)}
+#targetLock.violet{color:#f494ff}
+#targetLock.strike{color:#f4ffff}
+.bracket{position:absolute;left:calc(-.5 * var(--lock));top:calc(-.5 * var(--lock));width:var(--lock);height:var(--lock)}
+.bracket i{position:absolute;width:22%;height:22%;border-left:2px solid;border-top:2px solid}
+.bracket i:nth-child(2){right:0;transform:rotate(90deg)}
+.bracket i:nth-child(3){bottom:0;right:0;transform:rotate(180deg)}
+.bracket i:nth-child(4){bottom:0;transform:rotate(270deg)}
+#targetLabel,#targetBar{position:absolute;left:0;transform:translateX(-50%);bottom:calc(var(--lock) * .5 + 11px);white-space:nowrap;font:bold clamp(11px,.9vw,16px) var(--type);color:white}
+#targetBar{bottom:calc(var(--lock) * .5 + 3px);width:clamp(48px,var(--lock),115px);height:4px;background:#100e20d6;color:inherit}
+#targetBar i{display:block;width:100%;height:100%;background:currentColor;transform-origin:left}
+#shell.escorting #reticle svg{width:33px;height:33px}
+#shell.escorting #waypoint{display:none}
+#shell.escorting #hint{bottom:22%;padding:.18em .66em;background:#09122180}
+#shell.escorting #cameraHint{top:10%}
+#shell.escorting #message b{font-size:clamp(17px,1.42vw,28px)}
+#shell.escorting #message span{font-size:clamp(12px,.96vw,19px)}
+#touch button{touch-action:none}
+#touch #fire{background:#9a411acd;border-color:#ffad73;color:#fff4db}
+#touch #fire.engaged{background:#ff9056;color:#140c0b}
+#touch #fire.vent{border-color:#ff455c;background:#512030c9}
+#finishText blockquote{font-size:16px;line-height:1.82;margin:1.1em 0;padding:.8em 1.15em;border-left:2px solid var(--tint);background:#16273a9e}
+#finishText blockquote b{display:block;font-size:12px;letter-spacing:.11em;margin-bottom:.3em}
+@media(max-width:1320px){
+ #keys{display:none}
+}
+@media(max-width:1120px){
+ #playModes .cta{padding:0 1.19em;gap:.5em}
+ #playModes kbd{display:none}
+}
+@media(max-width:740px),(pointer:coarse){
+ #escortTask{top:calc(env(safe-area-inset-top) + 67px)}
+ #escortTask>div{font-size:11px;gap:.65em}
+ #escortTask>strong{font-size:14px;margin:5px 0}
+ #fireState i{width:54px;height:5px}
+ #hull{font-size:10px;gap:3px}#hull i{width:16px}
+ #shell.escorting #touch{gap:7px}
+ #shell.escorting #touch button{width:49px;height:49px}
+ #shell.escorting #message{top:23%}
+ #shell.escorting #alarm{top:31%}
+ #shell.escorting .rings{gap:5px;margin:4px 0}
+ #shell.escorting #flightTrack{gap:2px}
+ #shell.escorting #flightTrack i{width:7px}
+ #shell.escorting #hint{bottom:24%;font-size:12px}
+ #shell.escorting #cameraHint{top:18%}
+}
+@media(max-width:600px){
+ #playModes{gap:9px}
+ #playModes .cta{padding:0 .78em;font-size:14px;letter-spacing:.025em}
+ #take svg{display:none}
+ #shell[data-mode=auto] #right{bottom:calc(var(--safe) + 60px)}
+ #shell[data-mode=auto] h1{font-size:clamp(24px,7vw,34px);margin-bottom:24px}
+ #shell[data-mode=auto] .tach b{font-size:28px}
+ #shell[data-mode=auto] #energy{margin:4px 0}
+ #shell[data-mode=auto] #right .bar-name{font-size:10px}
+}
+@media(max-width:360px){
+ #playModes .cta{font-size:13px;padding:0 .65em}
+ #playModes #expert{font-size:12px}
+ #shell.escorting #touch{gap:5px}
+ #shell.escorting #touch button{width:43px;height:43px;font-size:10px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #escortTask{top:54px}
+ #shell.escorting #alarm{top:25%;font-size:11px}
+ #shell.escorting #message{top:12%}
+ #shell.escorting #hint{bottom:13%}
+ #shell[data-mode=auto] #right{bottom:var(--safe)}
+ #shell[data-mode=auto] h1{margin-bottom:9px}
+ #shell.escorting #cameraHint{top:7%}
+ #shell.escorting #touch button{width:43px;height:43px}
+ #escortTask>strong{font-size:13px}
+}
+
+/* Camera-safe layout. First-person telemetry is drawn on the physical deck. */
+#shell[data-mode=auto] #keys{display:none}
+#runInfo:before,#escortTask:before{content:"";position:absolute;inset:-14px -19px;z-index:-1;background:radial-gradient(ellipse at 43% 47%,#030c1aad,#02091374 54%,transparent 78%);pointer-events:none}
+#runInfo,#escortTask{isolation:isolate}
+#targetLock.below #targetLabel{bottom:auto;top:calc(var(--lock) * .5 + 10px)}
+#targetLock.below #targetBar{bottom:auto;top:calc(var(--lock) * .5 + 3px)}
+#shell.escorting #message{top:11%}
+#shell.escorting #alarm{top:auto;bottom:32%}
+#shell.escorting #hint{bottom:25%}
+#shell[data-cam="1"] #ui:before{background:linear-gradient(180deg,#010917ba,transparent 22%)}
+#shell[data-cam="1"] #right,#shell[data-cam="1"] .rings,#shell[data-cam="1"] #flightTrack,
+#shell[data-cam="1"] #sectorName,#shell[data-cam="1"] #fireState{display:none}
+#shell[data-cam="1"] #watch{margin:0}
+#shell[data-cam="1"][data-mode=drive] #left{bottom:30%;left:var(--edge)}
+#shell[data-cam="1"][data-mode=auto] #left{bottom:27%;left:var(--edge)}
+#shell[data-cam="1"] #pilot{display:none}
+#shell[data-cam="1"] h1{font-size:clamp(20px,2.1vw,39px);margin-bottom:10px}
+#shell[data-cam="1"] #playModes .cta{height:clamp(38px,5vh,58px);font-size:clamp(14px,1vw,21px)}
+#shell[data-cam="1"] #hint{bottom:27%}
+#shell[data-cam="1"] #touch{bottom:28%}
+#shell[data-cam="1"] #alarm{bottom:31%}
+#shell.escorting #cameraHint{display:none}
+@media(max-width:740px),(pointer:coarse){
+ #shell.escorting #message{top:18.7%}
+ #shell.escorting #message span{margin-top:.19em}
+ #shell.escorting #message b{font-size:15px}
+ #shell.escorting #hint{bottom:25.2%;width:auto;max-width:83%;white-space:nowrap}
+ #shell.escorting #alarm{bottom:33%}
+ #shell[data-cam="1"] #hint{bottom:28.2%}
+}
+@media(max-aspect-ratio:117/100){
+ #shell[data-cam="1"] #touch{bottom:max(env(safe-area-inset-bottom),.8vh)}
+ #shell[data-cam="1"] #touch button{height:clamp(38px,7.3vh,52px);width:clamp(38px,7.3vh,52px)}
+ #shell[data-cam="1"][data-mode=drive] #left{bottom:2vh}
+ #shell[data-cam="1"][data-mode=auto] #left{bottom:28%;width:calc(100% - 2 * var(--edge))}
+ #shell[data-cam="1"] #playModes{justify-content:center}
+ #shell[data-cam="1"] h1{text-align:center}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #shell.escorting #message{top:11%}
+ #shell.escorting #alarm{bottom:30.5%}
+ #shell.escorting #hint{bottom:17%;font-size:11px}
+ #shell[data-cam="1"] #hint{display:none}
+ #shell[data-cam="1"][data-mode=auto] #left{bottom:26%}
+ #shell[data-cam="1"][data-mode=auto] h1{display:none}
+ #shell[data-cam="1"] #touch{bottom:29%}
+ #shell[data-cam="1"] #playModes .cta{height:33px;font-size:12px}
+ #shell[data-cam="1"] #watch{font-size:11px}
+ #shell.escorting #message b{font-size:13px}
+ #shell.escorting #message span{font-size:11px}
+}
+
+/* The live tour and the player's selected escort are intentionally independent. */
+#chapters button{display:flex;flex-direction:column;height:auto;gap:4px;padding:4px 2px 6px}
+#chapters button[aria-current=true]:after{display:none}
+#chapters small{color:#e3eaf2b0;font-size:.78em;line-height:1.25;font-weight:500;letter-spacing:.08em}
+#chapters button[aria-pressed=true] small{color:#ffc69b}
+#chapters button[aria-pressed=true]:before{content:"";position:absolute;left:6%;bottom:0;width:88%;height:2px;background:#ff9b69}
+#escort>span{text-align:left;line-height:1.15}
+#escortStage{display:block;font-size:.7em;letter-spacing:.025em;font-weight:600;margin-top:3px}
+#shell[data-mode=auto] #playModes #escort{height:clamp(53px,7.1vh,87px)}
+@media(max-width:740px){
+ #chapters{gap:8px}
+ #chapters button{font-size:12px}
+ #chapters small{font-size:10px}
+ #escortStage{font-size:10px}
+ #shell[data-mode=auto] #playModes #escort{height:45px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #shell[data-mode=drive] #cameraHint{display:none}
+ #chapters button{font-size:12px;gap:1px}
+ #chapters small{font-size:10px;letter-spacing:0}
+ #shell[data-mode=auto] #playModes #escort{height:38px}
+ #escortStage{font-size:10px;margin-top:1px}
+}
+
+/* Keep the actions in reach while reading on short displays. */
+@media(max-height:560px){
+ #veil{padding:8px 14px}
+ #menu{width:min(588px,100%);max-height:100%;padding:12px 24px 0;scroll-padding-bottom:63px;overscroll-behavior:contain}
+ #menu:before{left:24px}
+ #close{top:3px;right:8px}
+ #menu h2{font-size:23px;line-height:1.32;letter-spacing:.075em;margin:3px 0 4px}
+ #menu #finishText strong{font-size:29px;line-height:1.13}
+ #finishText p{font-size:13px;line-height:1.55;margin:4px 0}
+ #finishText blockquote{font-size:14px;line-height:1.6;margin:7px 0;padding:6px 13px}
+ #finishText blockquote b{margin-bottom:1px}
+ #menu footer{position:sticky;z-index:1;bottom:0;margin:4px 0 0;padding:8px 0 11px;background:#0a1523;box-shadow:0 -5px 10px #0a1523a6}
+ #menu .cta{height:44px}
+}

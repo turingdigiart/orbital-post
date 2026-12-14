@@ -21,12 +21,16 @@ export function basis(i,s,out=Q()){
 export function coord(i,s,x=0,y=0,out=V()){
  const c=center(i,s);return out.set(x,y,0).applyQuaternion(basis(i,s)).add(c)
 }
-export function createPath(i){
- const rand=rng(715+i*32197),spec=BIOMES[i]
+export function createPath(i,mission=null){
+ const rand=rng(715+i*32197+(mission?4057:0)),spec=mission?{...BIOMES[i],...mission}:BIOMES[i]
  const gates=fill(gateCount,j=>{
    const z=first+j*lengthPerGate,amp=clamp(j/2+.12)*(.93+i*.125);
    const x=j?Math.round((sin(j*1.725+i*.27)*12+sin(j*.53)*2.8)*amp*10)/10:0;
    const y=j?Math.round((cos(j*1.31+i)*8+sin(j*2.31+.23)*3.34)*amp*10)/10:0;
+   if(mission){
+     const [u,v]=mission.line[j]
+     return {id:j,s:z,x:u,y:v,r:mission.radius+(j===11?2:0),pos:coord(i,z,u,v),rot:basis(i,z),passed:false,got:false}
+   }
    return {id:j,s:z,x,y,r:(j===gateCount-1?13.6:j<2?11.85:10.9)-i*.79,pos:coord(i,z,x,y),rot:basis(i,z),passed:false,got:false}
  })
  function guide(s,out=V()){
@@ -42,7 +46,7 @@ export function createPath(i){
    let sign=rand()>.5?1:-1;
    let cx=ideal.x+(j%3===0?0:sign*(2.5+i*1.41)),cy=ideal.y+(j%3===0?0:sin(j*3.1+i+.58)*(3.85+i));
    cargo.push({s,x:cx,y:cy,r:4.55,pos:coord(i,s,cx,cy),taken:false,passed:false,rot:basis(i,s)})
-   if(!j)continue;
+   if(!j||mission&&j%2===0)continue;
    let count=j%2===1?2:1;if(i===2)count++;
    for(let k=0;k<count;k++){
      const t=s+rand()*65-32,r=3.23+rand()*4.74,target=guide(t),az=rand()*TAU;
@@ -88,4 +92,3 @@ export function updateOrbit(path,time){
   g.pos.copy(g.home).addScaledVector(g.axisX,g.x-g.cx).addScaledVector(g.axisY,g.y-g.cy)
  }
 }
-

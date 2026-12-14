@@ -116,7 +116,8 @@ export function makeGates(scene){
    e.grab.position.copy(packet.pos);e.grab.quaternion.copy(packet.rot);
   }
  }
- function update(t,s,orbit=false){
+ const projected=V()
+ function update(t,s,orbit=false,cam=null,lock=null){
   fluxMat.uniforms.t.value=t
   for(const [j,e] of bundle.entries()){
    const g=current.gates[j],c=current.cargo[j],near=g.s-s,dc=c.s-s
@@ -129,8 +130,18 @@ export function makeGates(scene){
     e.hub.scale.setScalar(orbit?g.r/10:Math.max(.01,scl))
     e.outer.visible=near<311;e.disk.visible=near<420
    }
-   e.grab.visible=!c.taken&&dc<353&&dc>-32
+   e.grab.visible=!c.taken&&dc<353&&dc>(cam?-9:-32)
    if(e.grab.visible){
+    // Let uncollected mail recede before it reaches the camera. This is
+    // a local mesh scale; the corridor-space pickup radius stays unchanged.
+    const distance=cam?cam.position.distanceTo(c.pos):100
+    let scale=cam?smooth(-9,1,dc)*mix(.08,1,smooth(3,23,distance)):1
+    if(lock&&dc>0&&distance<140){
+     projected.copy(c.pos).project(cam)
+     const gap=Math.hypot((projected.x-lock.x)*cam.aspect,projected.y-lock.y)
+     scale*=mix(.18,1,smooth(.04,.31,gap))
+    }
+    e.grab.scale.setScalar(scale)
     e.grab.position.copy(c.pos);e.grab.position.y+=.37*sin(t*2.2+j)
     e.part.rotation.y=.48*sin(2.21*t+j);e.part.rotation.z=.23*sin(t*1.54+j);
     e.shine.material.opacity=.66+.34*sin(3*t)
@@ -139,4 +150,3 @@ export function makeGates(scene){
  }
  return {set,update,group:groupMain}
 }
-

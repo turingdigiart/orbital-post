@@ -30,6 +30,8 @@ export function beam(parent,material,a,b,r,n=6){
  let d=b.clone().sub(a),p=a.clone().lerp(b,.5);const o=mesh(parent,new T.CylinderGeometry(r,r,d.length(),n),material,p.x,p.y,p.z);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return o
 }
 export function canvasMap(w,h,paint){
+ // The CPU-only replay harness exercises the same flight core without a DOM.
+ if(typeof document==='undefined')return new T.Texture()
  let canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;paint(canvas.getContext('2d'),w,h);
  const t=new T.CanvasTexture(canvas);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t
 }
@@ -131,4 +133,3 @@ export function disposeTree(obj,exclude=new Set()){
  for(let m of mats)if(!exclude.has(m))m.dispose();
  obj.removeFromParent()
 }
-

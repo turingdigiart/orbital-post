@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"/>
 <meta name="theme-color" content="#050d17">
-<title>引力邮局 3D · 深空飞行</title>
+<title>引力邮局 3D · 深空护航</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2308172a'/%3E%3Cpath fill='%23fe6a34' d='M4 45 56 8 43 54 30 38 18 51 23 32Z'/%3E%3Cpath fill='%23fff' d='M9 31 42 13 20 31Z'/%3E%3C/svg%3E">
 <style>/*CSS*/</style>
 </head>
@@ -27,18 +27,19 @@
 <symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 5 3 8 8 10 5-2 8-5 8-10V6z"/></symbol>
 <symbol id="ic-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
 <symbol id="ic-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM4 7l8 6 8-6"/></symbol>
+<symbol id="ic-burst" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5M12 1v6m0 10v6M1 12h6m10 0h6"/><circle cx="12" cy="12" r="4"/></symbol>
 <symbol id="ic-boost" viewBox="0 0 24 24"><path d="m5 18 7-6 7 6M5 10l7-6 7 6" stroke-width="2.6"/></symbol>
 </defs></svg>
 <div id="shell" data-mode="auto">
- <canvas id="space" aria-label="可操作的三维深空邮路。WASD 或方向键移动，Shift 加速，空格翻滚，C 换视角。" role="img"></canvas>
+ <canvas id="space" aria-label="可操作的三维深空邮路。WASD 或方向键移动，Shift 加速，空格翻滚，C 换视角。B 开始护航，按住 J 开火。" role="img"></canvas>
  <div id="startScreen"><div class="crest"><svg><use href="#ic-logo"/></svg></div><strong>引力邮局</strong><span id="loader">正在启动飞行系统</span><div id="loadMeter"><div></div></div></div>
  <div id="ui">
   <header>
     <div id="signature"><svg aria-hidden="true"><use href="#ic-logo"/></svg><div>引力邮局<span>ORBITAL POST</span></div></div>
-    <nav id="chapters" aria-label="切换星域">
-     <button data-zone="0" title="跃迁到熔金星环（1）"><b>01</b> 星环</button><em></em>
-     <button data-zone="1" title="跃迁到冰海天桥（2）"><b>02</b> 冰海</button><em></em>
-     <button data-zone="2" title="跃迁到引力深渊（3）"><b>03</b> 黑洞</button>
+    <nav id="chapters" aria-label="切换星域，并选择护航关卡">
+     <button data-zone="0" title="熔金星环 · 护航第一关（1）"><span><b>01</b> 星环</span><small>落日哨站</small></button><em></em>
+     <button data-zone="1" title="冰海天桥 · 护航第二关（2）"><span><b>02</b> 冰海</span><small>极光渡口</small></button><em></em>
+     <button data-zone="2" title="引力深渊 · 护航第三关（3）"><span><b>03</b> 黑洞</span><small>暮潮之眼</small></button>
     </nav>
     <nav id="tools" aria-label="飞行选项">
      <button id="view" aria-label="切换镜头" title="切换镜头（C）"><svg><use href="#ic-cam"/></svg><span id="camText">电影</span></button>
@@ -52,6 +53,7 @@
   <section id="runInfo" class="manual">
    <span id="score">000000</span><span class="combo" id="combo"></span>
    <div class="shields"><svg><use href="#ic-shield"/></svg><i></i><i></i><i></i></div>
+   <div id="hull" class="battleOnly"><span>机体</span><i></i><i></i><i></i></div>
    <button id="rewind" disabled title="每段可回溯一次，最多 3 秒（T）"><svg><use href="#ic-clock"/></svg><span id="rewindName">时间回溯</span><kbd>T</kbd></button>
   </section>
   <section id="remaining" hidden><span>极限　·　目标 10 门</span><strong id="seconds"></strong><em>s</em></section>
@@ -60,6 +62,7 @@
     <div id="pilot"><i></i><i></i><i></i><i></i><strong>自动驾驶</strong><span class="hyphen"></span><span id="region">AMBER RINGS</span></div>
     <h1 id="zoneName">熔金星环</h1>
     <div id="playModes">
+     <button class="cta" id="escort" title="开始所选护航任务（B）"><svg><use href="#ic-burst"/></svg><span>深空护航<small id="escortStage">01 落日哨站</small></span><kbd>B</kbd></button>
      <button class="cta" id="take"><svg><use href="#ic-go"/></svg>开始挑战 <kbd>Enter</kbd></button>
      <button id="expert" title="极限模式（X） · 限时穿过至少 10 座移动星门"><svg><use href="#ic-flash"/></svg>极限<kbd>X</kbd></button>
     </div>
@@ -76,11 +79,18 @@
    <div id="energy"><i></i></div>
    <div class="bar-name"><span id="accelerating">推进能量</span><span id="percent">100%</span></div>
   </section>
+  <section id="escortTask" class="battleOnly" aria-label="护航进度">
+   <div><b id="missionName"></b><span id="taskGates"></span></div>
+   <strong id="taskText"></strong>
+   <div id="fireState"><span id="fireLabel">热量 0%</span><i><b></b></i></div>
+  </section>
+  <div id="alarm" hidden></div>
+  <div id="targetLock" hidden><div class="bracket"><i></i><i></i><i></i><i></i></div><span id="targetLabel"></span><div id="targetBar"><i></i></div></div>
   <div id="keys">
    <span class="auto"><em>拖动环视</em><em><kbd>C</kbd> 镜头</em><em><kbd>H</kbd> 隐藏界面</em></span>
-   <span class="manual"><em><kbd>WASD</kbd> 移动</em><em><kbd>Shift</kbd> 加速</em><em><kbd>空格</kbd> 翻滚</em></span>
+   <span class="manual"><em><kbd>WASD</kbd> 移动</em><em class="battleOnly"><kbd>J</kbd> 开火</em><em><kbd>Shift</kbd> 加速</em><em><kbd>空格</kbd> 翻滚</em></span>
   </div>
-  <div id="touch" class="manual"><button id="turbo"><svg><use href="#ic-boost"/></svg>加速</button><button id="roll"><svg><use href="#ic-turn"/></svg>翻滚</button></div>
+  <div id="touch" class="manual"><button id="fire" class="battleOnly" title="按住连续开火"><svg><use href="#ic-burst"/></svg>开火</button><button id="turbo"><svg><use href="#ic-boost"/></svg>加速</button><button id="roll"><svg><use href="#ic-turn"/></svg>翻滚</button></div>
   <div id="reticle" hidden><svg viewBox="-23 -23 46 46"><path d="M-20 0h11m18 0h11M0-20v8m0 24v8"/><circle r="7.5"/><circle r="1.5" fill="currentColor"/></svg></div>
   <div id="waypoint" hidden><span></span></div>
   <div id="lead" hidden><svg viewBox="-16 -16 32 32"><path d="M0-11 11 0 0 11-11 0Z"/><circle r="1.5" fill="currentColor"/></svg></div>
@@ -99,9 +109,12 @@
    <div class="overline" id="subhead">ORBITAL POST　 /　 FLIGHT GUIDE</div>
    <h2 id="menuTitle">飞行指南</h2>
    <div id="manualText">
-    <p>沿三维航线自动向前飞。每段有 <b>12 座星门</b>，穿过至少 <b>8 座</b> 即可过关。金色信封可以加分、补充能量。</p>
+    <p><b>深空护航</b>　首次护航从落日哨站出发。点上方的星域或按 1、2、3 选关，再点「深空护航」或按 B 出发。自动驾驶换星域时，你选的关卡不变。</p>
+    <p>准星靠近敌机就会锁定。按住 J、鼠标左键或屏幕上的「开火」连射。热量满格后会短暂停火，冷却完就能继续。</p>
+    <p>红色光弹飞来时，横移或翻滚躲开。护盾耗尽后，机体再受 3 次伤害就会损毁。到终点前，记得完成拦截任务，穿够星门。首领现身后松开加速，多留点时间交战。</p>
+    <p><b>普通挑战</b>　飞船自动前进，方向由你控制。每段有 <b>12 座星门</b>，穿过至少 <b>8 座</b> 就能过关。捡起金色信封可以加分、补充能量。</p>
     <p>让准星落入光环中央。越接近中心，分数越高。连过 5 座星门恢复一格护盾。带红色警示圈的陨石会损伤护盾，翻滚可以躲避。</p>
-    <p>每段可<b>回溯一次</b>。按 T 或点护盾下方的时钟，退回最多 3 秒。得分、信件、护盾也随之恢复到当时的状态。</p>
+    <p>每段可<b>回溯一次</b>。按 T 或点时钟，最多退回 3 秒。得分、信件、护盾和战况都会回到那一刻。</p>
     <p>自动驾驶时按 <b>X</b> 或点「极限」，可挑战移动星门。每段要在倒计时内穿过至少 10 座并飞抵终点。白色菱形预估你按当前速度抵达时的星门中心，尽量对准它。</p>
     <div class="hintTable">
      <div><kbd>W A S D</kbd> 或方向键<span>上下左右移动</span></div>
@@ -111,7 +124,7 @@
      <div><kbd>P</kbd> <kbd>R</kbd> <kbd>M</kbd><span>暂停、重试、声音</span></div>
     </div>
     <p class="mouseGuide">挑战时按住左键拖动来驾驶。按住右键环视，滚轮缩放。自动驾驶中按 1、2、3 可直接换星域。</p>
-    <p class="fingerGuide">用左手拖动星空来驾驶，右手加速或翻滚。自动驾驶时可拖动画面环视。点上方的星域名称直接跃迁。</p>
+    <p class="fingerGuide">左手拖动星空，右手开火、加速或翻滚。自动驾驶时可拖动画面环视。点上方的星域名称直接跃迁。</p>
    </div>
    <div id="finishText"></div>
    <button id="rescue" hidden><svg><use href="#ic-clock"/></svg><span>回到 3 秒前</span><kbd>T</kbd></button>

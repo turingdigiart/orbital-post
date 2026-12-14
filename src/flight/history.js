@@ -1,22 +1,25 @@
 import {clamp, mix,smooth,fill} from './lib.js'
+import {copyCombat} from './combat.js'
 // Store position, momentum and adjudicated game state, with no dependence on rendered FPS.
 // Each entry is a reusable numeric snapshot for one section. 12 gates and 12 letters fit in two bit masks.
 const floats='t elapsed courseTime s total x y dx dy angle speed hot charge tilt bank shake pulse thump aberr shock damage justMiss assist'.split(' ')
-const discrete='shield score combo bestCombo cleared perfect mail lastGate lastCargo rollTime rollDir impactTime empty'.split(' ')
+const discrete='shield score combo bestCombo cleared perfect mail lastGate lastCargo rollTime rollDir impactTime lastDodge empty'.split(' ')
 const fields=floats.concat(discrete)
 const slots=460,step=1/144,limit=3
 export function flightHistory(st,events){
+ const combatFrames=new Array(slots)
  const items=fill(slots,()=>new Float64Array(fields.length+2))
  let head=-1,count=0,clock=0,from=0,to=0,span=0,cursor=0
  const at=(offset)=>items[(head-offset+slots)%slots]
  function reset(){
-  head=-1;count=0;st.rewindLeft=1;st.rewinding=false;st.rewindGlow=st.rewindAge=st.rewindLength=0
+  combatFrames.fill(null);head=-1;count=0;st.rewindLeft=1;st.rewinding=false;st.rewindGlow=st.rewindAge=st.rewindLength=0
  }
  function record(force=false){
   if(st.auto||!st.rewindLeft||st.rewinding||st.warpTime>=0||st.ended)return
   if(!force&&count&&st.t-at(0)[0]<step-1e-6)return
   head=(head+1)%slots;let a=items[head]
   count=Math.min(slots,count+1)
+  if(st.escort)combatFrames[head]=copyCombat(st.combat)
   for(let j=0;j<fields.length;j++)a[j]=st[fields[j]]
   let gate=0,mail=0
   for(let j=0;j<12;j++){
@@ -48,6 +51,7 @@ export function flightHistory(st,events){
   const f=clamp((timestamp-prev[0])/Math.max(1e-7,next[0]-prev[0]))
   for(let j=0;j<fields.length;j++)st[fields[j]]=j<floats.length?mix(prev[j],next[j],f):prev[j]
   st.empty=!!st.empty
+  if(st.escort)st.combat=copyCombat(combatFrames[(head-cursor+slots)%slots])
   const mask=prev[fields.length],bag=prev[fields.length+1]
   for(let k=0;k<12;k++){
    const g=st.path.gates[k],c=st.path.cargo[k];
@@ -65,4 +69,3 @@ export function flightHistory(st,events){
  }
  return {available,reset,start,restore,record}
 }
-

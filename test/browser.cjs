@@ -32,6 +32,63 @@ async function check(browser, edition) {
     } else {
       await page.waitForSelector('#startScreen.done', {state: 'attached'})
       assert.equal(await page.locator('#space').evaluate(c => !!c.getContext('webgl2')), true)
+      // Exercise the delivered payload exclusively through public controls.
+      const stage = page.locator('#escortStage')
+      const mission = page.locator('#missionName')
+      const assertChoice = async n => {
+        assert.equal(await page.locator('#chapters button[aria-pressed="true"]').count(), 1)
+        assert.equal(await page.locator('#chapters button').nth(n - 1).getAttribute('aria-pressed'), 'true')
+        assert.ok((await stage.textContent()).startsWith('0' + n + ' '))
+        return (await stage.textContent()).slice(3)
+      }
+      const checkMission = async name => {
+        await page.waitForFunction(expected => document.querySelector('#missionName').textContent === expected, name)
+        await page.locator('#shell.escorting #escortTask').waitFor({state: 'visible'})
+        assert.equal(await mission.textContent(), name)
+      }
+      const first = await assertChoice(1)
+      await page.keyboard.press('KeyB')
+      await checkMission(first)
+      await page.keyboard.down('KeyJ')
+      try {
+        await page.waitForFunction(() => /[1-9]/.test(document.querySelector('#fireLabel').textContent))
+      } finally {
+        await page.keyboard.up('KeyJ')
+      }
+      await page.keyboard.press('KeyC')
+      await page.locator('#shell[data-cam="1"]').waitFor({state: 'attached'})
+      await page.keyboard.press('KeyH')
+      assert.ok(await page.locator('#ui').evaluate(el => el.inert && el.classList.contains('clean')))
+      await page.keyboard.press('KeyH')
+      await page.keyboard.press('KeyP')
+      await page.locator('#veil.show').waitFor({state: 'visible'})
+      await page.keyboard.press('KeyR')
+      await page.locator('#veil').waitFor({state: 'hidden'})
+      await checkMission(first)
+      await page.waitForFunction(() => document.querySelector('#score').textContent === '000000')
+      await page.keyboard.press('KeyV')
+      await page.locator('#chapters button').nth(1).click()
+      await assertChoice(2)
+      await page.keyboard.press('Digit3')
+      const third = await assertChoice(3)
+      await page.locator('#escort').click()
+      await checkMission(third)
+      await page.setViewportSize({width: 568, height: 320})
+      await page.keyboard.press('KeyP')
+      await page.locator('#veil.show').waitFor({state: 'visible'})
+      for (const selector of ['#menuMain', '#menuAlt']) {
+        assert.ok(await page.locator(selector).evaluate(el => {
+          const r = el.getBoundingClientRect()
+          return r.top >= 0 && r.bottom <= innerHeight && r.height >= 40 &&
+            el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+        }))
+      }
+      await page.locator('#menuMain').click()
+      await page.keyboard.press('KeyV')
+      await page.setViewportSize({width: 1280, height: 800})
+      await page.locator('#escortTask').waitFor({state: 'hidden'})
+      await assertChoice(3)
+      console.log('Flight: escort selection, fire, cockpit, HUD, retry and small-screen controls')
       await page.keyboard.press('KeyX')
       await page.locator('#remaining').waitFor({state: 'visible'})
       await page.waitForFunction(() => !document.querySelector('#rewind').disabled)

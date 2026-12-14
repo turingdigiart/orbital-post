@@ -33,6 +33,12 @@ export function soundStudio(){
  }
  function effect(name,v=0){
   if(!enabled||!ctx)return
+  if(name==='shot'){play(760,.136,.063,0,'triangle',114,.003);play(158,.091,.07,0,'sine',80)}
+  if(name==='spark')play(1480,.084,.036,0,'sine',670,.002)
+  if(name==='destroy'){play(128,.48,.16,0,'sawtooth',26);play(97,.61,.26,.01,'sine',31);motif([72,79],.056,.04)}
+  if(name==='warn'){play(487,.12,.052);play(487,.12,.052,.167)}
+  if(name==='incoming')play(302,.22,.073,0,'triangle',69)
+  if(name==='evade')play(298,.31,.073,0,'sine',790)
   if(name==='gate'){motif([62+(v%4)*2,69+(v%4)*2,74+(v%4)*2],.07,.047);play(245,.34,.101,0,'triangle',63)}
   if(name==='bonus'){motif([81,85,88],.07,.055)}
   if(name==='hit'){play(124,.58,.31,0,'sawtooth',23);play(95,.9,.37,0,'sine',28);play(284,.24,.15,.03,'triangle',68)}
@@ -79,4 +85,3 @@ export function soundStudio(){
  function freeze(v){if(enabled&&ctx){if(v)ctx.suspend();else{ctx.resume();beat=ctx.currentTime+.04}}}
  return {effect,toggle,frame,freeze,get enabled(){return enabled}}
 }
-

@@ -1,16 +1,17 @@
 {
   "name": "orbital-post",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "license": "MIT",
-  "description": "Two standalone offline games: a WebGL space courier and a gravity puzzle.",
+  "description": "Orbital Post 3D with deep-space escort missions and the original Classic gravity puzzle. Both games work offline.",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
     "build": "node scripts/build.cjs",
-    "test": "node test/check.cjs && node test/classic.cjs",
-    "test:browser": "node test/browser.cjs"
+    "test": "node test/check.cjs && node test/classic.cjs && node test/escort.cjs",
+    "test:browser": "node test/browser.cjs",
+    "test:balance": "node test/balance.cjs"
   },
   "dependencies": {
     "three": "0.171.0"

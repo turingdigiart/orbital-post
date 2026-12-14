@@ -11,17 +11,58 @@ npm run build
 npm test
 ```
 
-Open `dist/引力邮局-深空飞行3D.html` in a WebGL 2 browser. Start the standard route with Enter or the timed route with X. Steer with the arrow keys or WASD, boost with Shift, roll with Space, rewind with T, and change cameras with C. P pauses the game. Touch controls are built in.
+To build only Classic without installing packages, use `node scripts/build.cjs classic`. The flight-only target is `node scripts/build.cjs flight`.
+
+## Play
+
+Open `dist/引力邮局-深空飞行3D.html` in a WebGL 2 browser. The opening tour previews all three star systems. Press **B** to fly the first escort mission. Select a starting mission with **1**, **2**, **3** or the buttons at the top of the screen. The selection stays on the launch button even as the tour moves on.
+
+| Escort mission | Gates out of 12 | Objective |
+| --- | ---: | --- |
+| 1 · Sunset Relay | 7 | Clear four drones of either type. |
+| 2 · Aurora Ferry | 8 | Clear four violet kites. |
+| 3 · Eye of Dusk | 9 | Defeat the boss before the finish. Ease off boost once the boss appears. |
+
+Guide your courier near an enemy to acquire a lock. Hold **J** or the left mouse button to fire. Pulses take time to reach their target. Continuous fire fills a heat gauge and briefly pauses while the emitters cool. Evade incoming red pulses by changing course or rolling. You start each mission with three shield and three hull units. A streak of five gates restores one shield unit, up to the starting maximum.
+
+Meet both conditions and reach the finish to deliver a letter. The results menu offers the next mission or a restart after the third letter. Each escort mission has its own score and one rewind of up to three seconds. Rewind restores the flight, damage, enemies, projectiles, collected mail and points.
+
+| Control | Action |
+| --- | --- |
+| WASD, arrow keys or drag | Steer |
+| Shift | Boost |
+| Space, Q or E | Roll |
+| T | Rewind, including after a failed run if available |
+| C | Cycle cameras. Choose the cockpit for live instruments. |
+| H, K, F | Hide the interface, take a picture, switch full screen |
+| P, R, M | Pause, retry the current stage, toggle sound |
+| V | Return to the tour during manual flight |
+
+On touch screens, drag on the scene to steer while holding the fire or boost button with another finger. Tap the camera button to change views. The narrow cockpit puts gates, speed, heat and energy on one central panel. Wide screens have additional instruments for nearby craft, the next gate, power and bank angle.
+
+The other flight modes are still available from the tour. **Enter** starts the standard challenge with eight gates required per sector. **X** starts the timed route with ten moving gates required. Neither mode has enemies.
 
 Open `dist/引力邮局.html` for the original puzzle. Drag the aim handle or adjust the angle and speed. Press A for route search, Space to launch, R to restart.
 
-To build only Classic without installing packages, use `node scripts/build.cjs classic`. The flight-only target is `node scripts/build.cjs flight`.
-
 ## Verification
 
-- `npm test` checks the assembled pages, inline assets and script syntax. It also compares Classic trajectories against an independent fixed-step integrator.
-- `node test/check.cjs --baseline` compares both HTML files generated in memory to the SHA-256 digests of the original release. Changes to the source may intentionally change those digests.
-- After building, `npm run test:browser` loads both HTML payloads into isolated offline pages. It checks WebGL initialization, the timed challenge, rewind, portrait resize, Classic autopilot and postcard delivery. An installed Microsoft Edge browser is the default. Set `BROWSER_CHANNEL=chrome` or point `BROWSER_PATH` at a local Chromium executable to use another browser. The test never installs a browser.
+- `npm test` checks both assembled pages, inline assets and script syntax. It compares Classic trajectories with a separate integrator. The escort suite checks successful and failed flights, damage, cooling, pause, retry and restoring combat state without duplicate rewards.
+- `node test/check.cjs --baseline` rebuilds both games in memory and checks SHA-256 against Flight v002 and the original Classic. The earlier Flight v001 digest remains in the test as a historical reference.
+- After building, `npm run test:browser` exercises both pages offline through public controls. It covers WebGL, escort selection and firing, cockpit view, HUD visibility, retry, small-screen menus, the timed challenge, rewind, portrait resize and Classic postcard delivery. Microsoft Edge is the default. Set `BROWSER_CHANNEL=chrome` or point `BROWSER_PATH` at a local Chromium executable to use another browser. The test never installs a browser.
+- `npm run test:balance -- 24` runs repeatable simulations with seeded steering errors, input delays, evasion and firing decisions. The simulator uses the flight engine with the renderer and sound stubbed out. See [development notes](docs/DEV_EXPERIENCE.md) for the changes covered by these checks.
+
+### Escort balance
+
+The v002 simulation produced the following completions per mission with 24 seeds for each steering profile. The novice profile reacts less often and has larger aiming errors. These are scripted results. They cannot predict how many human players will finish a mission.
+
+| Profile | Sunset Relay | Aurora Ferry | Eye of Dusk |
+| --- | ---: | ---: | ---: |
+| Novice | 24 | 16 | 10 |
+| Regular | 24 | 24 | 24 |
+| Skilled | 24 | 24 | 24 |
+| Steering only | 0 | 0 | 0 |
+
+The fixed idle and fire-only inputs also failed every mission. Each of these two controls runs once per mission because it has no random input.
 
 ## Source
 

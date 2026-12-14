@@ -11,17 +11,24 @@ import {cockpitRig} from './cockpit.js'
 import {soundStudio} from './audio.js'
 import {flightHistory} from './history.js'
 import {mailFlight} from './dispatch.js'
+import {escortPaths,missions,startCombat,clearCombat,stepCombat,progress} from './combat.js'
+import {makePatrol} from './patrol.js'
 const bankQ=Q(),tmpQ=Q(),tmpV=V(),spare=V(),eye=V(),focus=V(),yaxis=V(0,1,0),xaxis=V(1,0,0),zaxis=V(0,0,1)
 const laneFog=[0x1a2637,0x0c2b42,0x1f1429];
 const maxPitch=1.31
 export const cameras=['追尾','驾驶舱','环绕','电影']
-export function makeEngine(canvas,events){
+function graphics(canvas){
  const post=makePost(canvas),{renderer}=post;
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(58,innerWidth/innerHeight,.077,20000)
  scene.fog=new T.FogExp2(laneFog[0],.00162)
  const lights=makeLights(scene,renderer),universe=makeUniverse(scene),ship=makeShip(scene),gates=makeGates(scene),debris=createDebris(scene),cockpit=cockpitRig(scene),fx=makeEffects(scene,ship),sound=soundStudio()
- const control={keys:new Set(),ptr:false,steerX:0,steerY:0,boost:false,orbit:false,az:0,el:.34,zoom:1,returnCam:0,autoSpin:true}
- const st={auto:true,zone:0,path:routes[0],s:0,t:0,elapsed:0,total:0,speed:76,angle:0,x:0,y:0,dx:0,dy:0,tx:0,ty:0,
+ const patrol=makePatrol(scene)
+ return {post,scene,cam,lights,universe,ship,gates,debris,cockpit,fx,sound,patrol,makeDelivery:mailFlight}
+}
+export function makeEngine(canvas,events,display=graphics){
+ const {post,scene,cam,lights,universe,ship,gates,debris,cockpit,fx,sound,patrol,makeDelivery}=display(canvas)
+ const control={keys:new Set(),fire:false,ptr:false,steerX:0,steerY:0,boost:false,orbit:false,az:0,el:.34,zoom:1,returnCam:0,autoSpin:true}
+ const st={auto:true,escort:false,combat:null,lastDodge:-3,zone:0,path:routes[0],s:0,t:0,elapsed:0,total:0,speed:76,angle:0,x:0,y:0,dx:0,dy:0,tx:0,ty:0,
    hot:0,charge:100,empty:false,shield:3,rollTime:-20,rollDir:1,recover:0,throttle:0,warp:0,warpTime:-1,targetZone:0,
    jump:false,flash:0,aberr:0,damage:0,shock:1,pulse:0,thump:0,impactTime:-3,
    score:0,startScore:0,combo:0,bestCombo:0,cleared:0,perfect:0,mail:0,lastGate:-1,lastCargo:-1,chain:0,stageDone:0,
@@ -41,11 +48,13 @@ export function makeEngine(canvas,events){
    cam.updateProjectionMatrix();post.resize(w,h,viewport.dpr)
  }
  function resetControls(){
-   control.keys.clear();control.ptr=false;control.boost=false;control.orbit=false;control.autoSpin=true;control.steerX=control.steerY=0
+   control.keys.clear();control.fire=false;control.ptr=false;control.boost=false;control.orbit=false;control.autoSpin=true;control.steerX=control.steerY=0
  }
  function terrain(i,keep=false){
-   st.zone=i;st.path=(st.expert?express:routes)[i];st.s=0;st.x=st.y=st.dx=st.dy=st.bank=st.tilt=0;st.courseTime=0;
-   st.limit=deadlines[i];st.required=st.expert?10:8
+   st.zone=i;st.path=(st.escort?escortPaths:st.expert?express:routes)[i];st.s=0;st.x=st.y=st.dx=st.dy=st.bank=st.tilt=0;st.courseTime=0;
+   st.limit=deadlines[i];st.required=st.escort?missions[i].gates:st.expert?10:8
+   st.combat=st.escort?startCombat():null;st.lastDodge=st.t-2;st.reason=''
+   st.rewindAge=0
    if(st.expert)updateOrbit(st.path,0)
    st.charge=100;st.shield=3;st.empty=false;st.combo=st.cleared=st.perfect=st.mail=0;st.lastGate=-1;st.lastCargo=-1;st.rollTime=st.t-6;st.pulse=st.damage=0;st.shock=1;
    history.reset();st.impactTime=st.t-4;st.justMiss=0;st.angle=0;st.rollDir=1
@@ -63,9 +72,9 @@ export function makeEngine(canvas,events){
    previous.s=previous.x=previous.y=0;trailClock=0;st.freeTime=0;
    events('chapter',i)
  }
- function reset(auto,chapter=0,startCam=false,expert=st.expert){
+ function reset(auto,chapter=0,startCam=false,expert=st.expert,escort=false){
   resetControls()
-  st.expert=!auto&&!!expert;st.dispatch=-1
+  st.escort=!auto&&!!escort;st.expert=!st.escort&&!auto&&!!expert;st.dispatch=-1
   st.auto=auto;st.ended=false;st.paused=false;st.startScore=0;st.score=0;st.bestCombo=0;st.chapter=chapter;st.stageDone=0;
   st.camera=auto?3:(st.camera===1?1:0);st.elapsed=0;st.reach=false;st.chain=0;st.assist=auto?0:3.5;st.intro=auto;st.thump=0;control.zoom=1;
   terrain(chapter)
@@ -75,6 +84,7 @@ export function makeEngine(canvas,events){
   readySnap=true;
   events('mode',auto)
  }
+ function escort(level=0){reset(false,clamp(Math.floor(level),0,2),false,false,true)}
  function setCamera(id){
    if(id===st.camera)return;
    st.camTheta=Math.atan2(Math.sin(st.camTheta),Math.cos(st.camTheta))
@@ -113,10 +123,12 @@ export function makeEngine(canvas,events){
  }
  function cue(kind,p,n=0){events(kind,p,n)}
  function finish(success,reason){
+  st.reason=reason
+  if(st.combat)clearCombat(st.combat)
   st.ended=true;st.reach=success;st.hot=0;st.warpTime=-1;st.warp=0;st.flash=0;
   if(success){
    st.dispatch=0
-   if(!delivery)delivery=mailFlight(scene)
+   if(!delivery)delivery=makeDelivery(scene)
    if(st.camera===1){st.camRad=12.6;st.camElev=.23}
    st.camera=0;control.zoom=1;st.camTheta=0;st.camLean=0
   }
@@ -139,7 +151,26 @@ export function makeEngine(canvas,events){
     st.combo=0;st.justMiss=1.06;st.charge=clamp(st.charge-5,0,100);cue('miss',d);
    }
  }
- function collide(){
+ function combatEvent(type,e,points=0){
+   if(type==='spark'||type==='destroy'){
+    const death=type==='destroy',hue=death?0xff7730:0x87faff
+    const pos=coord(st.zone,st.s+e.d,e.x,e.y),q=basis(st.zone,st.s+e.d)
+    fx.burst(pos,q,hue,death?168:14,death?e.r:1,death?19:6,death?.75:.21,st.speed*.84)
+    if(death){signal(hue,pos,160,22);st.shake=Math.max(st.shake,e.type==='crown'?.28:.11)}
+   }
+   if(type==='destroy'||type==='warn'||type==='shot'||type==='spark'||type==='incoming'||type==='evade')sound.effect(type)
+   cue(type,e,points)
+ }
+ function hurt(pos){
+   if(st.shield>0)st.shield--
+   else if(st.escort)st.combat.hull--
+   if(st.escort)st.combat.taken++
+   st.damage=1;st.shake=st.escort?.46:.62;st.combo=0;st.impactTime=st.t;st.speed*=st.escort?.78:.57;st.charge=Math.max(0,st.charge-8)
+   fx.burst(pos,orientation,0xff5b19,112,4,12,.74,st.speed*.96)
+   sound.effect('hit');cue('hit',st.shield)
+   if(st.escort?st.combat.hull<=0:st.shield<=0)finish(false,st.escort?'hull':'shield')
+ }
+ function collide(dt){
    const route=st.path
    const distAt=g=>{
      const f=clamp((g.s-previous.s)/Math.max(.00001,st.s-previous.s))
@@ -168,16 +199,22 @@ export function makeEngine(canvas,events){
       if(st.t-st.rollTime<=.773||st.t-st.impactTime<1.14){
        if(st.t-st.rollTime<=.773){st.score+=250;cue('dodge',250)}
       }else{
-       st.shield--;st.damage=1;st.shake=.62;st.combo=0;st.impactTime=st.t;st.speed*=.57;st.charge=Math.max(0,st.charge-8)
-       fx.burst(d.pos,orientation,0xff5b19,112,4,12,.74,st.speed*.96);
-       sound.effect('hit');cue('hit',st.shield);if(st.shield<=0){finish(false,'shield');return}
+       hurt(d.pos);if(st.ended)return
       }
      }else if(gap>=1.21&&gap<3&&!st.auto){st.score+=65;cue('edge',65)}
     }
    }
+   if(st.escort){
+    stepCombat(st,control.fire||control.keys.has('KeyJ'),dt,combatEvent,()=>hurt(coord(st.zone,st.s,st.x,st.y)))
+    if(st.ended)return
+   }
    if(st.expert&&st.courseTime>=st.limit&&st.s<end){finish(false,'time');return}
    if(st.s>=end){
     if(!st.auto&&st.cleared<st.required)finish(false,'gates')
+    else if(st.escort){
+     if(progress(st)<missions[st.zone].target)finish(false,'escort')
+     else{st.stageDone++;finish(true,'delivery')}
+    }
     else if(!st.auto&&st.zone===2){st.stageDone++;finish(true,'all')}
     else{st.stageDone++;warpTo(st.zone+1)}
    }
@@ -226,7 +263,7 @@ export function makeEngine(canvas,events){
    if(fast!==usingFast){if(fast)sound.effect('boost');usingFast=fast}
    if(!teleport)st.charge=clamp(st.charge+(fast?-24.5:8.33)*dt,0,100)
    st.hot=approach(st.hot,fast?1:0,fast?3.41:2.62,dt);
-   let cruise=(st.auto?73:laneSpeed)+st.zone*4;
+   let cruise=st.escort?missions[st.zone].speed:(st.auto?73:laneSpeed)+st.zone*4;
    let desired=cruise*(1+st.hot*.742)+st.thump*9;
    st.speed=approach(st.speed,desired,3.46,dt);
    let jumpV=teleport?(st.jump?1-smooth(0,1,st.warp):1-st.warp):1;
@@ -242,14 +279,14 @@ export function makeEngine(canvas,events){
      let mx=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'))
      let my=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))
      let maxSpeed=29.94*(1+.28*st.hot+.11*st.zone);
-     if(control.ptr){mx=clamp((control.steerX-st.x)/5.2,-1,1);my=clamp((control.steerY-st.y)/4.5,-1,1)}
+     if(control.ptr&&!mx&&!my){mx=clamp((control.steerX-st.x)/5.2,-1,1);my=clamp((control.steerY-st.y)/4.5,-1,1)}
      let norm=Math.max(1,Math.hypot(mx,my));
      st.dx=approach(st.dx,mx*maxSpeed/norm,mx?9.6:11.42,dt);st.dy=approach(st.dy,my*maxSpeed/norm,my?9.6:11.42,dt)
      st.x=clamp(st.x+st.dx*dt,-bounds[0],bounds[0]);st.y=clamp(st.y+st.dy*dt,-bounds[1],bounds[1])
      if(abs(st.x)===bounds[0])st.dx=0;if(abs(st.y)===bounds[1])st.dy=0
    }
    if(st.expert&&!teleport)updateOrbit(st.path,st.courseTime)
-   if(!teleport)collide()
+   if(!teleport)collide(dt)
    st.bank=approach(st.bank,clamp(-st.dx*.022,-.82,.82),6.87,dt)
    st.tilt=approach(st.tilt,clamp(st.dy*.009,-.365,.365),7.71,dt);
    const rollT=clamp((st.t-st.rollTime)/.784);st.angle=TAU*st.rollDir*smooth(0,1,rollT)
@@ -332,8 +369,11 @@ export function makeEngine(canvas,events){
    cam.fov=st.camFov;cam.updateProjectionMatrix();cam.updateMatrixWorld(true)
    lights.under.position.set(0,.27,3.55).applyQuaternion(base.quaternion).add(base.position)
    lights.under.intensity=1.2+intensity*1.53;
-   universe.update(i,t,cam,post.base.height);gates.update(t,s,st.camera===2);debris.update(t,s)
-   cockpit.update(t,cam,st.inside,st.speed*(1+st.warp*6.77),st.charge,st.damage,st.cleared,i,s);
+   universe.update(i,t,cam,post.base.height)
+   patrol.update(st,cam)
+   const lock=st.escort&&st.camera<2&&st.combat.lock>=0?patrol.target:null
+   gates.update(t,s,st.camera===2,st.escort?cam:null,lock);debris.update(t,s)
+   cockpit.update(st,cam,viewport)
    delivery?.update(st.dispatch,base.position,orientation,post.base.height,ratio)
    fx.update(t,dt,cam,orientation,st.total,st.speed,clamp(st.hot+1.11*st.warp),torque,st.pulse,st.warp,post.base.height,st.inside,ratio)
    st.visibleSpeed=st.speed*(1+st.warp*6.77)
@@ -344,7 +384,7 @@ export function makeEngine(canvas,events){
    place(dt);
    post.draw(scene,cam,{tick:st.t,pulse:st.pulse,hit:st.damage,warp:st.warp,shock:st.shock,boost:st.hot,flash:st.flash,aberration:st.aberr,luma:.91,rewind:st.rewindGlow})
  }
- function tick(dt){
+ function simulate(dt){
    if(st.paused)return
    if(st.rewinding){
     history.restore(dt)
@@ -353,6 +393,10 @@ export function makeEngine(canvas,events){
    }else{
     let t=dt;while(t>.00001){let d=Math.min(1/100,t);advance(d);t-=d}
    }
+ }
+ function tick(dt){
+   if(st.paused)return
+   simulate(dt)
    draw(dt);
    sound.frame(st.speed,-st.bank,st.hot,st.warp,st.zone)
  }
@@ -367,6 +411,5 @@ export function makeEngine(canvas,events){
    if(st.expert)coord(st.zone,g.s,future.x,future.y,aim).project(cam)
    return {x:(pred.x+1)*.5,y:(1-pred.y)*.5,gx:(goal.x+1)*.5,gy:(1-goal.y)*.5,ax:(aim.x+1)*.5,ay:(1-aim.y)*.5,dist,err,aligned:err<g.r,perfect:err<g.r*.38,visible:z<-.5,gate:g}
  }
- return {state:st,control,post,scene,cam,viewport,ship,lights,universe,gates,debris,fx,sound,resize,reset,pause,terrain,warpTo,takeOver,setCamera,roll,tick,draw,aimInfo,resetControls,rewind,canRewind:history.available}
+ return {state:st,control,post,escort,simulate,patrol,scene,cam,viewport,ship,lights,universe,gates,debris,fx,sound,resize,reset,pause,terrain,warpTo,takeOver,setCamera,roll,tick,draw,aimInfo,resetControls,rewind,canRewind:history.available}
 }
-
