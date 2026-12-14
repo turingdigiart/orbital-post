@@ -145,9 +145,12 @@ export function makeEffects(parent,ship){
   for(let j=0;j<4;j++){
    const e=trails[j],inner=j<2
    if(inner)sTransform.copy(ship.engines[j]);else{
-     let sign=j===2?-1:1;const panel=ship.wings[j-2].g;
-     sTransform.set(sign*3.034,.039,.847+1.776).applyQuaternion(panel.quaternion).add(panel.position)
+     const {g:panel,s:sign,tip}=ship.wings[j-2]
+     if(tip)sTransform.copy(tip)
+     else sTransform.set(sign*3.034,.039,.847+1.776)
+     sTransform.applyQuaternion(panel.quaternion).add(panel.position)
    }
+   e.m.material.uniforms.hue.value.setHex(ship.frame===2?inner?0xff5319:0xffbc46:inner?0x088fff:0x69eaff)
    location.copy(sTransform).applyMatrix4(s.matrixWorld)
    e.step(location,dt,t,camera,inner?.79+hot*.61:.22+hot*.93+roll*.76,1+.57*hot)
    e.m.visible=!inside;

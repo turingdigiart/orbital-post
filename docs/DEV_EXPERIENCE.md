@@ -36,3 +36,40 @@
 - **Root cause** — The dialog kept its desktop padding, type scale and normal-flow action row inside a height-limited scroll area.
 - **Fix** — Use compact spacing below 561 CSS pixels of height. Keep the action row at the lower edge of the scroll area and reserve room for it when navigating by focus.
 - **Boundary** — The help text can still scroll. All three result screens exposed the full 44-pixel primary button at both tested sizes. Browser touch emulation does not cover every physical screen or operating-system inset.
+
+## Flight v003
+
+### One reward for an entire mission
+
+- **Symptom** — A retry could forget a relay or count a prior wave twice when the simulation crossed a jump in a single presentation frame.
+- **Root cause** — The scenery switches after the earlier segment has finished. Reading the new combat state at the end of the jump mixes the two legs.
+- **Fix** — Snapshot cumulative results before warp. Save each strictly consecutive relay once, restore from the recorded leg, and settle the wallet only at final delivery. Capture the outgoing wave in simulation tests as soon as the relay starts.
+- **Boundary** — A retry or hangar visit forfeits only the partial leg. The flight clock on continuous runs includes transit between sectors. A checkpoint starts the next section directly.
+
+### Maximum save revisions and competing tabs
+
+- **Symptom** — A valid import with a revision at the accepted maximum could block the next ordinary save. A stale tab could also try to spend resources earned before another tab changed the wallet.
+- **Root cause** — Incrementing the greatest accepted value exceeds the schema. A single sequence number alone cannot distinguish diverging local files.
+- **Fix** — Wrap the revision at its validated limit. Compare the entire stored representation before mutation, immediately before write and after write. Reject stale saves and leave corrupt data untouched until an explicit valid import.
+- **Boundary** — The checksum detects accidental edits. It provides no authentication. Browser storage offers no atomic compare-and-swap across tabs. A warning and export flow cover denied access or quota exhaustion.
+
+### Hangar view across different airframes
+
+- **Symptom** — The near wing could leave a narrow preview during rotation. A single trail origin left streaks floating behind a swept wing and obscured a cargo pod.
+- **Root cause** — A shared camera framing assumed a fixed panel shape and the original ship's outer edges.
+- **Fix** — Fit the perspective frustum to both dimensions of the live preview, retain a margin for rotation and bind trails to the selected mesh's moving wing anchors. Bind the visible pods to the keel. Share the same airframe and equipment constructors between the hangar and flight.
+- **Boundary** — The hangar and game use separate scenes with a shared renderer. Switching gear shows a preview until a purchase or explicit equip action changes the pilot.
+
+### Narrow overlays and recovery controls
+
+- **Symptom** — A storage warning could cover the mission title or rewind control. Cost labels wrapped away from values, while launch controls hid the upgrade row on short screens.
+- **Root cause** — The warning occupied a fixed position above all views and the desktop layout assumed a taller panel.
+- **Fix** — Show a brief status under the flight logo and the full warning inside the scrollable menu. Keep cost groups intact, label the four resource symbols, pin actions on short displays and use a two-column receipt on narrow screens. On a failed settlement the primary action returns to the map.
+- **Boundary** — Recovery details and secondary controls may need scrolling on 320 × 568 and 568 × 320 emulated screens. The browser suite uses a fresh offline file context so persistence, JSON downloads and reloads exercise browser behavior.
+
+### Resolving an in-memory test entry
+
+- **Symptom** — The repository integrity check flagged three source paths in the flight simulator even though the test bundle executed.
+- **Root cause** — The virtual entry resolved imports from the flight source directory. A static reader resolved the same text from the physical test directory.
+- **Fix** — Resolve the virtual imports from the test directory and write the actual relative paths to the three game modules. Re-run the integrity check and all tests on an isolated index export.
+- **Boundary** — The test bundle uses the production simulation with a display stub. It remains separate from the standalone browser game.

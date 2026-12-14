@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"/>
 <meta name="theme-color" content="#050d17">
-<title>引力邮局 3D · 深空护航</title>
+<title>引力邮局 3D · 星港远征</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2308172a'/%3E%3Cpath fill='%23fe6a34' d='M4 45 56 8 43 54 30 38 18 51 23 32Z'/%3E%3Cpath fill='%23fff' d='M9 31 42 13 20 31Z'/%3E%3C/svg%3E">
 <style>/*CSS*/</style>
 </head>
@@ -35,11 +35,11 @@
  <div id="startScreen"><div class="crest"><svg><use href="#ic-logo"/></svg></div><strong>引力邮局</strong><span id="loader">正在启动飞行系统</span><div id="loadMeter"><div></div></div></div>
  <div id="ui">
   <header>
-    <div id="signature"><svg aria-hidden="true"><use href="#ic-logo"/></svg><div>引力邮局<span>ORBITAL POST</span></div></div>
-    <nav id="chapters" aria-label="切换星域，并选择护航关卡">
-     <button data-zone="0" title="熔金星环 · 护航第一关（1）"><span><b>01</b> 星环</span><small>落日哨站</small></button><em></em>
-     <button data-zone="1" title="冰海天桥 · 护航第二关（2）"><span><b>02</b> 冰海</span><small>极光渡口</small></button><em></em>
-     <button data-zone="2" title="引力深渊 · 护航第三关（3）"><span><b>03</b> 黑洞</span><small>暮潮之眼</small></button>
+    <div id="signature"><svg aria-hidden="true"><use href="#ic-logo"/></svg><div>引力邮局<span id="statusLine">ORBITAL POST</span></div></div>
+    <nav id="chapters" aria-label="切换自动驾驶星域">
+     <button data-zone="0" title="熔金星环（1）"><span><b>01</b> 星环</span><small>熔金星环</small></button><em></em>
+     <button data-zone="1" title="冰海天桥（2）"><span><b>02</b> 冰海</span><small>冰海天桥</small></button><em></em>
+     <button data-zone="2" title="引力深渊（3）"><span><b>03</b> 黑洞</span><small>引力深渊</small></button>
     </nav>
     <nav id="tools" aria-label="飞行选项">
      <button id="view" aria-label="切换镜头" title="切换镜头（C）"><svg><use href="#ic-cam"/></svg><span id="camText">电影</span></button>
@@ -61,6 +61,10 @@
    <div class="auto">
     <div id="pilot"><i></i><i></i><i></i><i></i><strong>自动驾驶</strong><span class="hyphen"></span><span id="region">AMBER RINGS</span></div>
     <h1 id="zoneName">熔金星环</h1>
+    <div id="homeDock">
+     <button id="hangar" title="星港机库（G）"><svg><use href="#ic-auto"/></svg>机库 <kbd>G</kbd></button>
+     <button id="mapOpen" title="战役航图（L）">战役航图 <span id="mapProgress">00 / 15</span></button>
+    </div>
     <div id="playModes">
      <button class="cta" id="escort" title="开始所选护航任务（B）"><svg><use href="#ic-burst"/></svg><span>深空护航<small id="escortStage">01 落日哨站</small></span><kbd>B</kbd></button>
      <button class="cta" id="take"><svg><use href="#ic-go"/></svg>开始挑战 <kbd>Enter</kbd></button>
@@ -82,6 +86,7 @@
   <section id="escortTask" class="battleOnly" aria-label="护航进度">
    <div><b id="missionName"></b><span id="taskGates"></span></div>
    <strong id="taskText"></strong>
+   <div id="legInfo"></div><div id="bossTip" hidden>松开加速，留出交战时间</div>
    <div id="fireState"><span id="fireLabel">热量 0%</span><i><b></b></i></div>
   </section>
   <div id="alarm" hidden></div>
@@ -108,14 +113,17 @@
    <button id="close" aria-label="关闭菜单"><svg><use href="#ic-close"/></svg></button>
    <div class="overline" id="subhead">ORBITAL POST　 /　 FLIGHT GUIDE</div>
    <h2 id="menuTitle">飞行指南</h2>
+   <div id="storageNote" role="status" hidden></div>
    <div id="manualText">
-    <p><b>深空护航</b>　首次护航从落日哨站出发。点上方的星域或按 1、2、3 选关，再点「深空护航」或按 B 出发。自动驾驶换星域时，你选的关卡不变。</p>
+    <p><b>深空护航</b>　在「战役航图」选关，按 B 出发或续飞。全程 15 关，每关有 4 至 6 段。按右上角的提示穿过星门，完成本段任务。第 5、10、15 关的首领都在最后一段。</p>
     <p>准星靠近敌机就会锁定。按住 J、鼠标左键或屏幕上的「开火」连射。热量满格后会短暂停火，冷却完就能继续。</p>
-    <p>红色光弹飞来时，横移或翻滚躲开。护盾耗尽后，机体再受 3 次伤害就会损毁。到终点前，记得完成拦截任务，穿够星门。首领现身后松开加速，多留点时间交战。</p>
+    <p>红色光弹飞来时，横移或翻滚躲开。护盾耗尽后，光弹会损伤机体。首领现身后松开加速，多留点时间交战。</p>
+    <p><b>中继补给</b>　每飞完一段，系统就会保存进度，补满护盾、机体和能量。中途退出会回到上一座中继站。按 R 重飞当前段。</p>
+    <p><b>机库</b>　在自动驾驶时按 G，可更换或升级机体和武器。掠星机掉合金，菱翼机掉晶片，首领掉星核。整关送达后，材料和得分换来的星币一起入库。首次送达还能多拿一笔星币。</p>
     <p><b>普通挑战</b>　飞船自动前进，方向由你控制。每段有 <b>12 座星门</b>，穿过至少 <b>8 座</b> 就能过关。捡起金色信封可以加分、补充能量。</p>
     <p>让准星落入光环中央。越接近中心，分数越高。连过 5 座星门恢复一格护盾。带红色警示圈的陨石会损伤护盾，翻滚可以躲避。</p>
     <p>每段可<b>回溯一次</b>。按 T 或点时钟，最多退回 3 秒。得分、信件、护盾和战况都会回到那一刻。</p>
-    <p>自动驾驶时按 <b>X</b> 或点「极限」，可挑战移动星门。每段要在倒计时内穿过至少 10 座并飞抵终点。白色菱形预估你按当前速度抵达时的星门中心，尽量对准它。</p>
+    <p>自动驾驶时按 <b>X</b> 或点「极限」，可挑战移动星门。每段要在倒计时内穿过至少 10 座并飞抵终点。瞄准白色菱形。它标出按当前速度抵达时，星门中心大概会在哪儿。</p>
     <div class="hintTable">
      <div><kbd>W A S D</kbd> 或方向键<span>上下左右移动</span></div>
      <div><kbd>Shift</kbd> 长按<span>消耗能量加速</span></div>
@@ -128,8 +136,43 @@
    </div>
    <div id="finishText"></div>
    <button id="rescue" hidden><svg><use href="#ic-clock"/></svg><span>回到 3 秒前</span><kbd>T</kbd></button>
+   <button id="menuHangar" hidden>回机库</button>
    <footer><button id="menuMain" class="cta"><svg><use href="#ic-play"/></svg><span>继续飞行</span></button><button id="menuAlt">重新挑战</button></footer>
  </section></div>
+ <section id="port" hidden role="dialog" aria-modal="true" aria-label="星港机库">
+  <div class="portTop">
+   <div class="bayMark"><svg><use href="#ic-logo"/></svg><span>星港机库<small>ORBITAL POST　 /　 HANGAR</small></span></div>
+   <div id="funds" aria-label="持有资源"></div>
+   <button id="portClose" aria-label="返回自动驾驶" title="返回自动驾驶（Esc）"><svg><use href="#ic-close"/></svg></button>
+  </div>
+  <div class="portDeck">
+   <div id="preview" tabindex="0" aria-label="拖动或按方向键旋转飞机">
+    <div id="portHero"><small id="frameCode"></small><strong id="frameName"></strong><span id="frameTag"></span></div>
+    <div class="orbitKeys">
+     <button id="turnL" aria-label="向左旋转">‹</button>
+     <button id="resetView" title="恢复视角">拖动旋转</button>
+     <button id="turnR" aria-label="向右旋转">›</button>
+    </div>
+   </div>
+   <aside id="portPanel">
+    <nav id="portTabs" aria-label="机库选项">
+     <button data-tab="ships">机体</button><button data-tab="gear">武器</button>
+     <button data-tab="map">航图</button><button data-tab="save">存档</button>
+    </nav>
+    <div id="portScroll"></div>
+    <div id="portNote" role="status" aria-live="polite"></div>
+    <div id="portFoot">
+     <div id="loadout"></div>
+     <button id="launch" class="cta"><svg><use href="#ic-play"/></svg><span id="goText"></span><svg><use href="#ic-go"/></svg></button>
+    </div>
+   </aside>
+  </div>
+  <div id="portConfirm" hidden><div role="alertdialog" aria-modal="true" aria-labelledby="decisionTitle">
+    <small>ORBITAL POST　 /　 CONFIRM</small>
+    <h2 id="decisionTitle"></h2><p id="decisionInfo"></p>
+    <div class="confirmActions"><button id="decline">取消</button><button class="cta" id="confirmBuy">确认并装备</button><button class="cta" id="confirmImport">确认替换</button></div>
+  </div></div>
+ </section>
 </div>
 <script>/*JS*/</script>
 </body></html>

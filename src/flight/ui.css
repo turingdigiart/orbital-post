@@ -415,3 +415,318 @@ h2{font-size:30px;letter-spacing:.11em;font-weight:750;transform:skew(-7deg);mar
  #menu footer{position:sticky;z-index:1;bottom:0;margin:4px 0 0;padding:8px 0 11px;background:#0a1523;box-shadow:0 -5px 10px #0a1523a6}
  #menu .cta{height:44px}
 }
+
+/* Starport and campaign */
+#homeDock{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+#homeDock button,#menuHangar{background:#071824aa;border:1px solid #a5ddf456;border-radius:3px;font-size:14px;letter-spacing:.085em;min-height:40px;padding:0 14px;font-weight:650}
+#homeDock button:hover,#menuHangar:hover{color:var(--tint);border-color:var(--tint)}
+#homeDock svg{width:18px;height:18px;color:var(--tint)}
+#mapProgress{font:600 12px var(--mono);letter-spacing:.07em;color:var(--tint)}
+#menuHangar{width:100%;margin:8px 0 0;color:var(--tint)}
+#storageNote{font-size:13px;line-height:1.5;padding:7px 10px;background:#291805ee;color:#ffe1ab;border:1px solid #edbb68;margin:8px 0}
+#signature #statusLine.warning{display:block;font:600 10px var(--type);letter-spacing:0;color:#ffcf87;white-space:nowrap}
+#legInfo,#bossTip{margin:3px 0 6px;font:600 13px var(--type);letter-spacing:.04em;color:#cdedfe}
+#bossTip{display:inline-block;padding:5px 8px;background:#170c0688;color:#ffc479}
+#hull{max-width:204px}
+#hull i{width:clamp(10px,1.33vw,20px)}
+#shell.docked #ui,#shell.docked #report,#shell.docked #showUI{display:none!important}
+#port{--bay:#0b1b2a;--ink:#ebf8ff;--fog:#a6bacc;--line:#93c3dc38;--aqua:#80f3f9;--ship:#ff9044;position:absolute;inset:0;z-index:36;display:flex;flex-direction:column;color:var(--ink);font-family:var(--type);background:linear-gradient(180deg,#03111c8c,transparent 26%,transparent 73%,#020910a1);letter-spacing:.035em}
+#port button{position:relative;font:600 14px var(--type);letter-spacing:.05em;min-height:42px;-webkit-tap-highlight-color:transparent}
+#port button:disabled{color:#869aa8;cursor:default;opacity:.72}
+#port button:focus-visible{outline:2px solid #eefeff;outline-offset:-3px}
+#port button:not(:disabled):hover{filter:brightness(1.24)}
+.portTop{z-index:1;flex:none;display:flex;align-items:center;gap:clamp(18px,3vw,64px);padding:calc(17px + env(safe-area-inset-top)) clamp(26px,3.8vw,73px) 17px;background:linear-gradient(95deg,#07121ff5,#0a1c2beb);border-bottom:1px solid var(--line);box-shadow:0 5px 40px #020b163d}
+.bayMark{display:flex;align-items:center;gap:17px;font-size:clamp(20px,1.52vw,32px);font-weight:800;letter-spacing:.12em;white-space:nowrap}
+.bayMark>svg{color:#ff7843;width:54px;height:45px;filter:drop-shadow(0 0 15px #ff713d77)}
+.bayMark small{display:block;font:600 10px var(--mono);letter-spacing:.23em;color:#accad9;margin-top:3px}
+#funds{margin-left:auto;display:flex;gap:clamp(15px,2.42vw,51px);align-items:center}
+.walletToken{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.walletToken b{font:600 clamp(16px,1.2vw,24px) var(--mono);color:#fff}
+.walletToken small,.cost>span:first-child{font-size:13px;color:var(--fog)}
+.walletToken.poor b{color:#ff9571}
+.partIcon{display:inline-block;flex:none;width:16px;height:16px}
+.partIcon.p0{background:linear-gradient(145deg,#ffe7a0 31%,#ec9e31 33%,#ffc379 71%);border-radius:50%;box-shadow:inset 0 0 0 2px #ffd68b,inset 0 0 0 3px #8e5d1c}
+.partIcon.p1{background:linear-gradient(135deg,#e8f3ff 32%,#83a2b9 34%,#f2faff 66%,#738ca1 69%);clip-path:polygon(24% 0,100% 0,77% 100%,0 100%)}
+.partIcon.p2{background:linear-gradient(155deg,#fae4ff 28%,#d591ff 29%,#9753da 68%);clip-path:polygon(45% 0,100% 31%,58% 100%,0 67%)}
+.partIcon.p3{background:#ffac6e;clip-path:polygon(50% 0,66% 31%,100% 50%,66% 65%,50% 100%,33% 65%,0 50%,33% 31%)}
+#portClose{width:44px;height:44px;border:1px solid var(--line);background:#16344a77}
+#portClose svg{height:22px;width:22px}
+.portDeck{display:grid;flex:1;min-height:0;grid-template-columns:minmax(0,1fr) clamp(408px,34.3vw,610px)}
+#preview{position:relative;touch-action:none;cursor:grab;min-height:0;overflow:hidden}
+#preview:active{cursor:grabbing}
+#portHero{position:absolute;left:clamp(26px,3.9vw,74px);bottom:7%;text-shadow:0 3px 14px #05101f;pointer-events:none}
+#portHero small{display:block;font:600 clamp(14px,1.23vw,26px) var(--mono);letter-spacing:.14em;color:var(--ship)}
+#portHero strong{display:block;margin:8px 0 10px;font-size:clamp(41px,3.9vw,78px);line-height:1.12;letter-spacing:.095em;transform:skewX(-8deg)}
+#portHero span{font-weight:600;letter-spacing:.12em;font-size:clamp(14px,1vw,20px)}
+.orbitKeys{display:flex;position:absolute;right:5%;bottom:7%;align-items:center;gap:4px}
+#preview button{background:#081320c2;text-shadow:0 0 7px #0006;border:1px solid var(--line);padding:0 13px;min-width:42px}
+#preview #turnL,#preview #turnR{font:500 30px var(--mono)}
+#portPanel{display:flex;flex-direction:column;min-width:0;min-height:0;background:linear-gradient(155deg,#0c2031f7 0%,#06121ffb 86%);border-left:1px solid var(--line);box-shadow:-40px 0 100px #010a1826;--pad:clamp(21px,2vw,39px)}
+#portTabs{display:flex;border-bottom:1px solid var(--line);flex:none;background:#07192984}
+#portTabs button{flex:1;font-size:16px;letter-spacing:.12em;color:#9db3c6;min-height:62px}
+#portTabs button[aria-pressed=true]{color:var(--aqua);background:linear-gradient(0deg,#64dcff18,transparent);box-shadow:inset 0 -3px var(--aqua)}
+#portScroll{flex:1;min-height:0;overflow:auto;padding:var(--pad);scrollbar-width:thin;scrollbar-color:#50879a #061420;touch-action:pan-y;overscroll-behavior:contain}
+.catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.catalog button{display:flex;flex-direction:column;gap:5px;background:#0b2235;border:1px solid #778fad60;padding:12px 5px}
+#port .catalog button[aria-pressed=true]{background:linear-gradient(153deg,#153646,#0b2539);border-color:var(--tone);color:var(--tone);box-shadow:inset 0 2px 0 var(--tone)}
+.catalog small{font-size:11px;color:#aec4d4}
+.catalog b{font-size:16px}
+.cutIcon{display:block;width:47px;height:32px;background:linear-gradient(153deg,#fff 3%,var(--tone) 58%,#7c96a7);margin-bottom:2px}
+.shape0{clip-path:polygon(50% 0,61% 41%,100% 91%,64% 72%,55% 96%,45% 96%,36% 72%,0 91%,39% 41%)}
+.shape1{clip-path:polygon(50% 0,61% 58%,100% 21%,82% 75%,61% 86%,57% 100%,43% 100%,39% 86%,18% 75%,0 21%,39% 58%)}
+.shape2{clip-path:polygon(35% 9%,65% 9%,71% 21%,90% 25%,100% 51%,100% 91%,72% 81%,65% 100%,35% 100%,28% 81%,0 91%,0 51%,10% 25%,29% 21%)}
+.shape3{clip-path:polygon(13% 76%,39% 12%,48% 12%,22% 76%,47% 76%,73% 12%,82% 12%,56% 76%)}
+.shape4{clip-path:polygon(45% 98%,5% 11%,18% 11%,46% 67%,46% 0,54% 0,54% 67%,82% 11%,95% 11%,55% 98%)}
+.shape5{width:26px;height:26px;border-radius:50%;margin:3px 0 5px;background:none;border:4px solid var(--tone);box-shadow:0 0 0 2px #13506c,inset 0 0 0 3px #fff8}
+#port h3{margin:0;font-size:clamp(21px,1.55vw,29px);letter-spacing:.075em}
+.itemTitle{display:flex;align-items:center;justify-content:space-between;margin:clamp(18px,3.3vh,38px) 0 10px}
+.itemTitle h3 span{color:var(--fog);font-size:13px;font-weight:500}
+.itemTitle b{font-size:15px;color:var(--aqua)}
+#port p{font-size:14px;line-height:1.78;color:#c2d8e7;margin:8px 0}
+.productText span,.pilotInfo>small{color:#87eaf7}
+.specGrid{display:grid;gap:8px;margin:18px 0;padding:14px 0;border-block:1px solid var(--line)}
+.specGrid>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.specGrid small{color:#c1d2e2;font-size:14px}
+.specGrid b{font:600 17px var(--mono)}
+.specGrid em{font-style:normal;color:#91ffd4}
+.cost{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cost>span:first-child{margin-right:auto}
+.cost .walletToken{gap:4px}
+.cost .walletToken b{font-size:14px}
+.cost .walletToken small{font-size:11px}
+.cost .partIcon{width:12px;height:12px}
+#port .missing{color:#ffa77d;font-size:12px;margin:8px 0}
+.itemActions,.confirmActions{display:flex;gap:10px;margin-top:14px}
+#port .itemActions button,#decline{background:#153248;border:1px solid #79a5bc73;color:#e3f6ff;flex:1;min-height:44px}
+#port #buy,#port #choosePilot{background:#153a43;color:#9df2f4;border-color:#7cf4f48a;flex:1.6}
+#port button#buy:disabled{color:var(--fog);background:#102338;border-color:#8599b549}
+#portFoot{flex:none;padding:14px var(--pad) calc(19px + env(safe-area-inset-bottom));background:#071622f5;border-top:1px solid var(--line)}
+#loadout{font-size:13px;letter-spacing:.04em;margin-bottom:12px;color:#b5d1df}
+#port .cta{width:100%;height:52px;background:var(--aqua);font-size:16px;font-weight:800;letter-spacing:.055em}
+#port .cta:disabled{background:#244257;color:#c4d6dd}
+#launch svg{height:18px;width:18px}
+#launch span{flex:1}
+#portNote{font-size:13px;line-height:1.5;color:#81ffd6;background:#112d39;padding:7px var(--pad)}
+#portNote.alert{color:#ffc283}
+.atlasHeading{display:flex;align-items:center;justify-content:space-between;font-size:19px;font-weight:700}
+.atlasHeading b{color:var(--aqua);font:600 14px var(--mono)}
+.routeRow{margin:16px 0;--band:#8bf6fc}
+.routeRow.band1{--band:#85f5ba}.routeRow.band2{--band:#ffbe82}
+.routeRow>small{display:block;margin:0 0 7px;color:var(--band);font-size:13px}
+.routeRow>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#port .routeRow button{font:600 18px var(--mono);gap:4px;border:1px solid var(--line);background:#152d43;color:var(--band);min-height:46px}
+#port .routeRow button.locked{opacity:.68;color:#aec0cc;background:#091627}
+#port .routeRow button.chief{color:#ffcf8e;border-color:#945235}
+#port .routeRow button[aria-pressed=true]{color:#071620;background:var(--band);opacity:1}
+.routeRow button small{font-size:10px;letter-spacing:0}
+.mapDesc{border-top:1px solid var(--line);padding-top:15px;margin-top:20px}
+#port .mapDesc p{font-size:13px}
+#port .chiefText{color:#ffd38f}
+.pilotInfo h3{margin:12px 0!important}
+#portConfirm{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:14px;background:#02091ac7;backdrop-filter:blur(9px)}
+#portConfirm>div{padding:28px;max-width:440px;width:100%;background:#0a1d2d;border:1px solid #93c9df63;touch-action:pan-y;overflow:auto;max-height:100%}
+#portConfirm>div>small{font:600 12px var(--mono);letter-spacing:.18em;color:var(--aqua)}
+#portConfirm h2{font-size:24px}
+#portConfirm p{white-space:pre-line}
+#portConfirm .cta{flex:2;font-size:15px;height:45px}
+@media(max-width:990px){
+ .portDeck{grid-template-columns:minmax(0,1fr) 370px}
+ #portPanel{--pad:17px}
+ .portTop{gap:13px;padding:12px 20px}
+ #funds{gap:16px}
+ #funds small{display:none}
+ .orbitKeys{right:14px;bottom:15px;gap:2px}
+ #portHero{left:18px;bottom:auto;top:21px}
+ #portHero strong{font-size:32px}
+ #portHero small,#portHero span{font-size:12px}
+ #portTabs button{min-height:46px}
+ #port .catalog button{padding:9px 3px}
+ #port .itemTitle{margin:14px 0 5px}
+ .specGrid{gap:6px;margin:10px 0;padding:10px 0}
+ #portFoot{padding-top:10px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+ #loadout{margin-bottom:8px;font-size:12px}
+ #port .cta{font-size:14px;height:46px}
+}
+@media(max-height:650px),(max-width:740px){
+ #homeDock{margin-bottom:7px;gap:7px}
+ #homeDock button{min-height:35px;padding:0 10px;font-size:13px}
+ #homeDock kbd{display:none}
+ #mapProgress{font-size:11px}
+ #legInfo,#bossTip{font-size:11px;margin:2px 0}
+ #hull i{width:10px}
+ #portPanel{--pad:14px}
+ .portTop{padding:calc(5px + env(safe-area-inset-top)) 14px 5px;gap:10px}
+ .bayMark{font-size:16px;gap:6px}
+ .bayMark>svg{width:29px;height:30px}
+ .bayMark small{display:none}
+ #port #portClose{min-height:36px;width:36px;height:36px}
+ #portTabs button{font-size:14px;min-height:42px}
+ #port .catalog button{padding:5px 2px;gap:3px}
+ .catalog b{font-size:14px}
+ .catalog small{font-size:10px}
+ .catalog .cutIcon{width:30px;height:19px;margin-bottom:0}
+ .catalog .shape5{width:17px;height:17px;margin:1px 0}
+ #port h3{font-size:18px}
+ #port p{font-size:13px;line-height:1.6;margin:6px 0}
+ .specGrid{display:flex;justify-content:space-between;margin:9px 0;padding:8px 0;gap:5px}
+ .specGrid>div{display:grid;gap:3px}
+ .specGrid small{font-size:11px}
+ .specGrid b{font-size:12px;white-space:nowrap}
+ .itemActions{margin-top:9px}
+ #port .itemActions button{font-size:13px;min-height:40px}
+ #port .missing{margin:4px 0;font-size:11px}
+ #portFoot{padding:9px var(--pad) calc(9px + env(safe-area-inset-bottom))}
+ #loadout{margin-bottom:5px;font-size:11px}
+ #port .cta{height:42px}
+ .routeRow{margin:9px 0}
+ .routeRow>div{gap:5px}
+ #port .routeRow button{min-height:39px;font-size:15px}
+ #port .mapDesc{margin-top:11px;padding-top:9px}
+ #port .mapDesc p{font-size:12px}
+ .routeRow>small{margin-bottom:4px}
+ #portNote{font-size:12px;padding-block:5px}
+}
+@media(max-width:740px) and (orientation:portrait),(max-width:850px) and (min-aspect-ratio:3/4) and (max-aspect-ratio:1/1){
+ .portDeck{grid-template-columns:1fr;grid-template-rows:clamp(136px,34vh,355px) minmax(0,1fr)}
+ #port[data-tab=map] .portDeck,#port[data-tab=save] .portDeck{grid-template-rows:clamp(95px,21vh,265px) minmax(0,1fr)}
+ #portPanel{border-top:1px solid var(--line);border-left:none}
+ .portTop{padding-inline:10px;gap:8px}
+ #funds{gap:10px;min-width:0;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}
+ .walletToken{gap:4px}
+ #funds b{font-size:13px}
+ #funds .partIcon{width:11px;height:11px}
+ #portHero{top:12px;left:16px}
+ #portHero strong{font-size:24px;margin:2px 0}
+ #portHero span{display:none}
+ #portHero small{font-size:10px;letter-spacing:.03em}
+ .orbitKeys{bottom:8px;right:12px}
+ #port #preview button{min-height:34px;font-size:11px;padding:0 8px;min-width:34px}
+ #port #preview #turnL,#port #preview #turnR{font-size:22px}
+ #portScroll{max-width:600px;width:100%;margin:0 auto}
+}
+@media(max-height:530px) and (orientation:landscape){
+ .portDeck{grid-template-columns:minmax(0,1fr) minmax(310px,47vw)}
+ .portTop{padding:2px 10px}
+ #portHero{top:9px;left:10px}
+ #portHero strong{font-size:21px;margin:4px 0}
+ #portHero small{font-size:10px}
+ #portHero span{display:none}
+ #port #preview button{min-height:32px;font-size:12px;padding:0 8px;min-width:33px}
+ #port #preview #turnL,#port #preview #turnR{font-size:22px}
+ #portTabs button{min-height:36px}
+ #portFoot{padding:5px 12px}
+ #port #launch{min-height:35px;height:35px}
+ #portPanel{--pad:11px}
+ #shell[data-cam="1"][data-mode=auto] #pilot{display:none}
+ #homeDock button{min-height:30px}
+ #legInfo{font-size:10px}
+ #bossTip{padding:2px 4px}
+ #menuHangar{min-height:36px;margin:4px 0 0}
+}
+@media(max-width:359px){
+ .bayMark>svg{display:none}
+ #funds{gap:6px}
+ #funds b{font-size:12px}
+ #port .specGrid b{font-size:11px}
+ .cost{gap:6px}
+ #port .cost small{font-size:10px}
+}
+
+/* Short and touch screens: keep the equipment actions and the currencies legible. */
+.productText span{display:inline-block;white-space:nowrap}
+#portFoot{position:relative}
+#port.more #portFoot:before{content:"⌄";position:absolute;right:2px;top:-24px;background:#0a263be6;color:#8fefef;font:700 18px var(--mono);line-height:21px;width:21px;text-align:center;pointer-events:none}
+#funds small{display:inline}
+@media(max-width:740px){
+ #funds .walletToken{display:grid;grid-template-columns:auto 1fr;gap:1px 3px;text-align:center;align-content:center}
+ #funds small{grid-column:1/3;font-size:10px;line-height:12px}
+ #funds .partIcon{align-self:center}
+ #funds b{line-height:15px}
+ #port .cost{gap:7px}
+}
+@media(max-width:425px){
+ #mapProgress{display:none}
+ #homeDock button{padding-inline:8px}
+ .bayMark{font-size:14px}
+ .bayMark>svg{width:24px}
+}
+@media(max-width:374px){
+ .bayMark>svg{display:none}
+ #port .cost{gap:5px}
+ #port .cost .walletToken{gap:2px}
+ #port .cost .walletToken b{font-size:12px}
+}
+@media(max-width:740px) and (orientation:portrait){
+ #shell.escorting #message{top:calc(env(safe-area-inset-top) + max(166px,19.2%))}
+ #shell.escorting #message span{white-space:normal;width:80vw;letter-spacing:.02em}
+ #bossTip{padding:3px 6px}
+ #port .specGrid b{font-size:clamp(10px,3vw,12px)}
+}
+@media(max-height:720px) and (orientation:portrait){
+ #shell.escorting #message b{font-size:13px}
+ #shell.escorting #message span{font-size:11px}
+ #port .itemActions{position:sticky;bottom:-8px;background:#081725;padding:4px 0}
+ .portDeck{grid-template-rows:clamp(128px,28vh,204px) minmax(0,1fr)}
+ #port .catalog button{min-height:40px}
+ #port .itemTitle{margin:8px 0 4px}
+ #portScroll{padding-block:8px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #portScroll{padding-block:7px}
+ #port .itemTitle{margin:5px 0 2px}
+ #port .itemTitle h3{font-size:16px}
+ #port .catalog button{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;align-content:center;column-gap:5px;row-gap:1px;min-height:43px;padding:3px}
+ .catalog .cutIcon{grid-row:1/3;width:24px;height:16px}
+ .catalog .shape5{width:15px;height:15px}
+ #port .catalog small{font-size:10px}
+ #port .catalog b{font-size:13px}
+ #port .productText{margin:2px 0;font-size:12px;line-height:1.45}
+ #port .specGrid{margin:5px 0;padding:4px 0}
+ #port .specGrid>div{gap:1px}
+ #port .missing{margin:2px 0}
+ #port .itemActions{margin-top:4px;position:sticky;bottom:-7px;background:#081725;padding:3px 0}
+ #port .itemActions button{min-height:35px}
+ #port .cost{gap:6px}
+ #funds .walletToken{gap:4px}
+ #funds small{font-size:11px}
+ #port.more #portFoot:before{top:-65px}
+}
+@media(max-height:369px) and (orientation:landscape){
+ #port .itemTitle{display:none}
+ #port .productText{margin:3px 0}
+ #port .itemActions button{min-height:31px}
+ #funds{gap:8px}
+}
+
+/* Reserve a clear margin between the route record and the launch bar. */
+#port .routeRow .chief small{white-space:nowrap}
+#port .mapDesc{padding-bottom:8px}
+@media(min-width:991px) and (max-height:850px){
+ #port[data-tab=map] #portScroll{padding-block:18px}
+ #port .routeRow{margin:11px 0}
+ #port .mapDesc{margin-top:14px;padding-top:10px}
+ #port .mapDesc p{margin-block:6px;line-height:1.58}
+ #port .routeRow button{min-height:43px}
+}
+@media(max-height:720px) and (orientation:portrait){
+ #port.more #portFoot:before{top:-68px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #port .routeRow .chief{flex-direction:column;gap:1px}
+}
+
+/* Never split a reward from its amount. */
+#finishText .earned,#finishText .tallyRow{display:flex;align-items:baseline;gap:0 1em;flex-wrap:wrap}
+#finishText .tallyRow{column-gap:.6em}
+#finishText .earned span,#finishText .tallyRow span{white-space:nowrap}
+@media(max-width:540px){
+ #finishText .earned{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .6em}
+ #finishText .earned span:first-child{grid-column:1/-1;color:#a3faff}
+ #finishText .tallyRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .6em}
+}
+
+@media(max-height:400px) and (orientation:landscape){
+ #menu:has(#storageNote:not([hidden])) #storageNote{padding:4px 8px;margin-block:3px;font-size:12px}
+ #menu:has(#storageNote:not([hidden])) #finishText p{line-height:1.36;margin:3px 0}
+ #menu:has(#storageNote:not([hidden])) blockquote{margin-block:4px;padding-block:4px}
+}

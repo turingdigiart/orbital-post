@@ -49,6 +49,34 @@ function drone(type){
    box(rib,black,2.58,.014,.667,.81,.28,.12)
    box(rib,pink,2.56,.014,.74,.54,.085,.12)
   }
+ }else if(type==='halo'){
+  mesh(body,new T.IcosahedronGeometry(3.47,2),brass)
+  optic(body,2.24,amber,2.74)
+  for(let j=0;j<3;j++){
+   const g=group(rotor);g.rotation.z=j*TAU/3
+   torus(g,brass,0,0,0,8.25,1.08,31,8,1.79)
+   torus(g,amber,0,0,1.04,8.25,.19,32,5,1.79)
+   for(let i=0;i<8;i++){
+    const h=group(g);h.rotation.z=i*.225+.07
+    box(h,i%2?silver:iron,8.33,0,.16,2.41,.89,2.04)
+    box(h,amber,7.89,0,1.23,i%2?.85:1.8,.17,.14)
+   }
+   plate(g,brass,[[2,-.94],[10.81,-.44],[12.3,.21],[6.8,1.57],[2,.49]],-.97,2.45,.13)
+   beam(g,amber,V(3,.11,1.63),V(11.89,.186,1.64),.16)
+  }
+  torus(body,amber,0,0,1.24,3.75,.22,46,8)
+ }else if(type==='mirror'){
+  plate(body,iron,[[0,5.63],[4.29,0],[0,-5.63],[-4.29,0]],-2.2,3.84,.31)
+  optic(body,2.7,frost,2.05)
+  for(const s of [-1,1])for(const f of [-1,1]){
+   const g=group(rotor),mirror=list=>list.map(([x,y])=>[x*s,y*f])
+   plate(g,silver,mirror([[2,.71],[7.6,2.81],[11.74,8.97],[5.59,6.82]]),-.95,1.82,.19)
+   plate(g,orchid,mirror([[3,1.43],[7.32,3.02],[10.78,8.12],[5.91,6.26]]),1.08,.41)
+   beam(g,frost,V(3.24*s,1.41*f,1.66),V(10.79*s,8.04*f,1.67),.13)
+   plate(g,iron,mirror([[3.4,.03],[7.6,.12],[13.7,2.73],[8.25,2.38]]),-1.74,2.26)
+   beam(g,violet,V(3.79*s,.217*f,.82),V(12.98*s,2.63*f,.82),.15)
+   plate(body,silver,mirror([[.182,8.29],[1.79,4.5],[.72,2.72]]),0,1.8)
+  }
  }else{
   mesh(body,new T.IcosahedronGeometry(4.23,1),black)
   optic(body,2.53,scarlet,3.1)
@@ -71,19 +99,24 @@ function drone(type){
  return {body:flatMerge(body),rotor:flatMerge(rotor)}
 }
 function vehicle(parent,type,model){
- const root=group(parent),rotor=model.rotor.clone(),boss=type==='crown'
+ const root=group(parent),rotor=model.rotor.clone(),boss=!!drones[type].chief
  root.add(model.body.clone(),rotor)
  const front=boss?5.24:type==='kite'?2.34:2.42
- const spark=flare(root,type==='kite'?0xf242ff:0xff2a27,boss?12:5,V(0,0,front),.8)
+ const spark=flare(root,type==='mirror'?0x63edff:type==='halo'?0xff991f:type==='kite'?0xf242ff:0xff2a27,boss?12:5,V(0,0,front),.8)
  const charge=torus(root,scarlet,0,0,front,1,.06,28,4)
  const hit=mesh(root,new T.IcosahedronGeometry(drones[type].r*1.16,1),basic(0xffffff,
   {transparent:true,opacity:.25,depthWrite:false,wireframe:true,blending:T.AdditiveBlending}))
  return {root,rotor,hit,spark,charge}
 }
 const axis=V(0,0,1),direction=V(),back=V()
-function tracer(parent,hostile){
- const pivot=group(parent),r=hostile?.259:.105,hue=hostile?0xff1731:0x28eaff
- const tr=tube(pivot,hostile?scarlet:frost,0,0,-.5,r,r*.245,1,7)
+function tracer(parent,kind){
+ const hostile=kind===3
+ const pivot=group(parent),r=hostile?.259:kind===2?.215:.105,hue=[0x28eaff,0xff54d3,0xff9c18,0xff1731][kind]
+ if(kind===2){
+  torus(pivot,amber,0,0,-.06,.67,.075,16,5)
+  torus(pivot,frost,0,0,-.16,.51,.037,16,5)
+ }
+ const tr=tube(pivot,[frost,pink,amber,scarlet][kind],0,0,-.5,r,r*.245,1,7)
  const shell=tube(pivot,basic(hue,{transparent:true,opacity:.38,blending:T.AdditiveBlending,depthWrite:false}),0,0,-.46,r*2.82,.04,.99,6)
  const flash=flare(parent,hue,hostile?3.9:2.45,V(),1)
  tr.frustumCulled=shell.frustumCulled=false
@@ -130,7 +163,7 @@ function beacon(zone){
  return flatMerge(root)
 }
 export function makePatrol(scene){
- const main=group(scene),models={},craft={},tracers=[[],[]],deaths=[],beacons=[]
+ const main=group(scene),models={},craft={},tracers=[[],[],[],[]],deaths=[],beacons=[]
  const target=V()
  function update(st,cam){
   main.visible=!!st.escort&&!st.ended
@@ -147,7 +180,10 @@ export function makePatrol(scene){
   }
   beacons.forEach((list,i)=>list.forEach(({frame,hull,z})=>{
    frame.visible=zone===i&&z-st.s<565&&z-st.s>-77
-   if(frame.visible)hull.rotation.z=i===0?.13*sin(z):t*(i===1?.123:-.163)+z
+   if(frame.visible){
+    hull.rotation.z=(i===0?.13*sin(z):t*(i===1?.123:-.163)+z)+st.leg*.31
+    hull.scale.setScalar(1+.13*sin(st.level+st.leg+z))
+   }
   }))
   for(const entry of Object.values(craft))entry.root.visible=false
   for(const e of c.enemies){
@@ -160,20 +196,20 @@ export function makePatrol(scene){
    basis(zone,st.s+e.d,root.quaternion)
    root.rotateZ(e.bank);root.rotateY(clamp(e.vx*.013,-.35,.35))
    root.rotateX(.083*sin(e.age*3.47))
-   rotor.rotation.z=type==='dart'?0:e.age*(type==='crown'?.36:1.09)
+   rotor.rotation.z=type==='dart'?0:type==='mirror'?.37*sin(e.age*.94):e.age*(e.chief?.36:1.09)
    rotor.position.y=type==='dart'?.34*sin(e.age*5.7):0
    let f=e.wind?1-e.wind/drones[type].delay:0
-   hit.visible=e.flash>.61;hit.material.opacity=Math.max(0,e.flash-.61)*.43
+   hit.visible=e.guard||e.flash>.61;hit.material.opacity=e.guard?.65:Math.max(0,e.flash-.61)*.43
    charge.visible=e.wind>0;charge.scale.setScalar(e.r*(1.3-f*.91))
    spark.material.opacity=.33+f*.54+e.flash*.31
    spark.scale.setScalar(e.r*(1.68+f*1.18+e.flash*.44))
    if(c.lock===e.id)target.copy(root.position).project(cam)
   }
   for(const pool of tracers)for(const item of pool)item.pivot.visible=item.flash.visible=false
-  const used=[0,0]
+  const used=[0,0,0,0]
   for(const b of c.bolts){
-   const k=Number(b.hostile)
-   const {pivot,flash}=tracers[k][used[k]++]??=tracer(main,b.hostile)
+   const k=b.hostile?3:b.w
+   const {pivot,flash}=tracers[k][used[k]++]??=tracer(main,k)
    pivot.visible=flash.visible=true
    const duration=Math.min(b.age,b.hostile?.109:.057)
    coord(zone,st.s+b.d,b.x,b.y,pivot.position)

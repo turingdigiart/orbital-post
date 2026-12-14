@@ -22,7 +22,7 @@ export function coord(i,s,x=0,y=0,out=V()){
  const c=center(i,s);return out.set(x,y,0).applyQuaternion(basis(i,s)).add(c)
 }
 export function createPath(i,mission=null){
- const rand=rng(715+i*32197+(mission?4057:0)),spec=mission?{...BIOMES[i],...mission}:BIOMES[i]
+ const rand=rng(715+i*32197+(mission?4057+(mission.seed||0):0)),spec=mission?{...BIOMES[i],...mission}:BIOMES[i]
  const gates=fill(gateCount,j=>{
    const z=first+j*lengthPerGate,amp=clamp(j/2+.12)*(.93+i*.125);
    const x=j?Math.round((sin(j*1.725+i*.27)*12+sin(j*.53)*2.8)*amp*10)/10:0;
@@ -45,7 +45,9 @@ export function createPath(i,mission=null){
    const gate=gates[j],s=gate.s-84,ideal=guide(s)
    let sign=rand()>.5?1:-1;
    let cx=ideal.x+(j%3===0?0:sign*(2.5+i*1.41)),cy=ideal.y+(j%3===0?0:sin(j*3.1+i+.58)*(3.85+i));
-   cargo.push({s,x:cx,y:cy,r:4.55,pos:coord(i,s,cx,cy),taken:false,passed:false,rot:basis(i,s)})
+   const supply=mission?.task==='collect'
+   if(supply){cx=gate.x;cy=gate.y}
+   cargo.push({s,x:cx,y:cy,r:supply?9.4:4.55,pos:coord(i,s,cx,cy),taken:false,passed:false,rot:basis(i,s)})
    if(!j||mission&&j%2===0)continue;
    let count=j%2===1?2:1;if(i===2)count++;
    for(let k=0;k<count;k++){

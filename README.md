@@ -13,56 +13,62 @@ npm test
 
 To build only Classic without installing packages, use `node scripts/build.cjs classic`. The flight-only target is `node scripts/build.cjs flight`.
 
-## Play
+## Play the 3D campaign
 
-Open `dist/引力邮局-深空飞行3D.html` in a WebGL 2 browser. The opening tour previews all three star systems. Press **B** to fly the first escort mission. Select a starting mission with **1**, **2**, **3** or the buttons at the top of the screen. The selection stays on the launch button even as the tour moves on.
+Open `dist/引力邮局-深空飞行3D.html` in a browser that supports WebGL 2. The tour starts automatically. Press **B** to launch the selected escort or continue from its saved relay. Press **L** for the campaign map or **G** to enter the hangar. The top row and number keys **1**, **2** and **3** change the tour sector independently of the mission on the launch button.
 
-| Escort mission | Gates out of 12 | Objective |
-| --- | ---: | --- |
-| 1 · Sunset Relay | 7 | Clear four drones of either type. |
-| 2 · Aurora Ferry | 8 | Clear four violet kites. |
-| 3 · Eye of Dusk | 9 | Defeat the boss before the finish. Ease off boost once the boss appears. |
+| Missions | Legs each | Opposing craft per mission | Boss in the last leg | Approximate cruise time |
+| --- | ---: | ---: | --- | ---: |
+| 1–5 | 4 | 20–28 | Solar Keeper in 5 | 2 min |
+| 6–10 | 5 | 30–38 | Ice Weaver in 10 | 2½ min |
+| 11–15 | 6 | 40–48 | Eye of Dusk in 15 | 3 min |
 
-Guide your courier near an enemy to acquire a lock. Hold **J** or the left mouse button to fire. Pulses take time to reach their target. Continuous fire fills a heat gauge and briefly pauses while the emitters cool. Evade incoming red pulses by changing course or rolling. You start each mission with three shield and three hull units. A streak of five gates restores one shield unit, up to the starting maximum.
+Each leg has twelve gates, a minimum gate count and an objective in the upper right. Collect letters, intercept drones, find violet kites or challenge a boss. The precision objective counts three perfect gates as one interception. The last leg of every fifth mission includes a different boss pattern. Ease off boost to leave time for the encounter.
 
-Meet both conditions and reach the finish to deliver a letter. The results menu offers the next mission or a restart after the third letter. Each escort mission has its own score and one rewind of up to three seconds. Rewind restores the flight, damage, enemies, projectiles, collected mail and points.
+Fly near an opponent to acquire a lock. Hold **J** or the left mouse button to keep firing. The emitters pause briefly when hot. Dodge red pulses by changing course or rolling. Five consecutive gates restore one shield unit. Every relay restores the hull, three shields, energy and one rewind of up to three seconds. A rewind restores the courier, enemies, projectiles, timers, score and collected mail.
+
+### Hangar and rewards
+
+Drag the ship to rotate the 3D preview. The balanced **信燕**, agile **游隼** and armored **鲸舟** have different hull strength, handling and speed. The **星脉** pulses alternate between pods, **棱光** splits into three beams and **日珥** sends a ring through as many as three targets. Each ship and emitter has six ranks. Higher emitter ranks increase damage and lower heat. The hangar shows the current stats, changes, materials and any shortfall. Previewing an item leaves the equipped setup in place. Confirming an unlock or upgrade buys and equips it.
+
+A dart yields one alloy, a kite one chip and a boss one core. The game records material drops and points at each completed relay. Materials become spendable only after delivery at the end of the mission. The first delivery converts every 68 points to one credit and adds a first-clear bonus of 210 plus 18 per previous mission. Repeat deliveries convert every 125 points to one credit. Remainders are rounded down.
+
+**Save a backup before changing files or devices.** The game uses browser storage under `orbital-post.career.v3`. Open the hangar's **存档** tab to export or import a JSON backup. An import checks the version, size, values and checksum, then asks for confirmation before replacing progress. Keep the exported file if browser data may be cleared. Local-file storage varies by browser. A blocked or full store can keep changes in the current tab until export. If another tab changes the same save, refresh before playing again.
+
+Returning to the tour or hangar forfeits the unfinished leg. Each mission keeps its last completed relay, so another mission can be attempted without losing that checkpoint. A completed delivery clears that mission's relay and preserves the best score, total deliveries, wallet and hangar.
+
+### Controls and other modes
 
 | Control | Action |
 | --- | --- |
+| B, G, L from the tour | Launch escort, enter hangar, view campaign map |
 | WASD, arrow keys or drag | Steer |
+| J or left mouse button | Fire in escort mode |
 | Shift | Boost |
 | Space, Q or E | Roll |
-| T | Rewind, including after a failed run if available |
-| C | Cycle cameras. Choose the cockpit for live instruments. |
+| T | Rewind, including after a failure if available |
+| C | Cycle cameras, including cockpit and chase views |
 | H, K, F | Hide the interface, take a picture, switch full screen |
-| P, R, M | Pause, retry the current stage, toggle sound |
+| P, R, M | Pause, retry the current leg, toggle sound |
 | V | Return to the tour during manual flight |
+| 1, 2, 3 during the tour | Change the displayed star system |
+| Left and right arrows in the hangar | Rotate the preview |
+| Escape in the hangar | Cancel a confirmation or leave the hangar |
 
 On touch screens, drag on the scene to steer while holding the fire or boost button with another finger. Tap the camera button to change views. The narrow cockpit puts gates, speed, heat and energy on one central panel. Wide screens have additional instruments for nearby craft, the next gate, power and bank angle.
 
-The other flight modes are still available from the tour. **Enter** starts the standard challenge with eight gates required per sector. **X** starts the timed route with ten moving gates required. Neither mode has enemies.
+The other flight modes are available from the tour. **Enter** starts the standard challenge with eight gates required per sector. **X** starts the timed route with ten moving gates required. Both are free of enemies.
 
 Open `dist/引力邮局.html` for the original puzzle. Drag the aim handle or adjust the angle and speed. Press A for route search, Space to launch, R to restart.
 
 ## Verification
 
-- `npm test` checks both assembled pages, inline assets and script syntax. It compares Classic trajectories with a separate integrator. The escort suite checks successful and failed flights, damage, cooling, pause, retry and restoring combat state without duplicate rewards.
-- `node test/check.cjs --baseline` rebuilds both games in memory and checks SHA-256 against Flight v002 and the original Classic. The earlier Flight v001 digest remains in the test as a historical reference.
-- After building, `npm run test:browser` exercises both pages offline through public controls. It covers WebGL, escort selection and firing, cockpit view, HUD visibility, retry, small-screen menus, the timed challenge, rewind, portrait resize and Classic postcard delivery. Microsoft Edge is the default. Set `BROWSER_CHANNEL=chrome` or point `BROWSER_PATH` at a local Chromium executable to use another browser. The test never installs a browser.
-- `npm run test:balance -- 24` runs repeatable simulations with seeded steering errors, input delays, evasion and firing decisions. The simulator uses the flight engine with the renderer and sound stubbed out. See [development notes](docs/DEV_EXPERIENCE.md) for the changes covered by these checks.
+- `npm test` checks both assembled pages, inline resources and script syntax. A separate integrator checks Classic trajectories. The flight suite covers all 75 layouts, successful deliveries, missed objectives, combat rewind, pause, retries, settlement and a complete career from an empty save.
+- `node test/check.cjs --baseline` rebuilds both games in memory and checks SHA-256 against Flight v003 and the original Classic. Earlier flight digests remain as historical references.
+- After building, `npm run test:browser` opens both offline files through public controls in a fresh browser context. It exercises menus, a real export and import of a first-clear profile, purchase, reload, launch, fire, cockpit view, rewind, narrow screens, the timed challenge and Classic delivery. Microsoft Edge is the default. Set `BROWSER_CHANNEL=chrome` or `BROWSER_PATH` to use an existing local Chromium browser. The test never installs a browser.
+- `npm run test:balance` flies three independent campaigns using only earned funds. It also tries seven control profiles across all missions, using two seeds for the variable profiles and one for idle and fire-only. Pass a higher count with `npm run test:balance -- 8`. See the [development notes](docs/DEV_EXPERIENCE.md).
 
-### Escort balance
-
-The v002 simulation produced the following completions per mission with 24 seeds for each steering profile. The novice profile reacts less often and has larger aiming errors. These are scripted results. They cannot predict how many human players will finish a mission.
-
-| Profile | Sunset Relay | Aurora Ferry | Eye of Dusk |
-| --- | ---: | ---: | ---: |
-| Novice | 24 | 16 | 10 |
-| Regular | 24 | 24 | 24 |
-| Skilled | 24 | 24 | 24 |
-| Steering only | 0 | 0 | 0 |
-
-The fixed idle and fire-only inputs also failed every mission. Each of these two controls runs once per mission because it has no random input.
+The seeded runs without boost with the starter craft and planned upgrades took about 122–124, 150–152 and 176–179 seconds per mission in the three groups. The first mission took 124.23 seconds. The last took 169.79 seconds in the fast ship, 176.25 in the balanced ship and 183.33 in the heavy ship. All three paths cleared all 15 missions without repeating a stage for funds. The starter setup with no upgrades first failed on mission 10. These are repeatable engine simulations with programmed steering and rendering skipped. Times depend on flight style, acceleration and retries. Physical phones were outside the browser test.
 
 ## Source
 

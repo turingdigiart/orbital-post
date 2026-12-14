@@ -1,5 +1,6 @@
 import {T,V,PI,TAU,col,group,mesh,beam,box,metal,glowing,basic,canvasMap,flatMerge,fill,clamp,mix,sin,cos,poly3} from './lib.js'
 
+import {fleet,emitters} from './career.js'
 const graphite=metal(0x1b2639,.39,.56),steel=metal(0x445366,.35,.71),black=metal(0x080f1a,.73,.35)
 const copper=metal(0xb64928,.41,.54),rim=metal(0x859ea4,.32,.78)
 const light=glowing(0x4ee5ff,1.38),gold=glowing(0xff8736,1.78),green=glowing(0x63ffbc,1.4)
@@ -172,13 +173,13 @@ function centerScreen(map,st){
  const {w,text,bar,rect,line}=paint(map),combat=st.combat
  const narrow=w<1000,heat=combat&&combat.vent>0,warning=heat||combat?.heat>.78
  const a=w*.171,b=w*.829,n=w*.5,v=st.speed*(1+st.warp*6.77)
- const accent=st.path.spec.color
+ const accent=fleet[st.setup.frame].paint
  line(w*.34,22,w*.34,160,'#366277',3);line(w*.66,22,w*.66,160,'#366277',3)
- text(a,48,narrow?28:30,'星 门',accent)
+ text(a,48,narrow?28:30,combat?fleet[st.setup.frame].name+' · 星门':'星 门',accent)
  text(a,126,narrow?55:66,pad(st.cleared)+' / 12',st.cleared>=st.required?'#95ffa8':white)
  text(n,111,narrow?81:92,String(Math.round(v)).padStart(3,'0'))
  text(n,150,30,'M / S',aqua)
- text(b,48,28,combat?(heat?'冷 却':'热 量'):'能 量',warning?orange:accent)
+ text(b,48,28,combat?(heat?'冷 却':emitters[st.setup.weapon].name+' '+st.setup.weaponRank+'级'):'能 量',warning?orange:emitters[st.setup.weapon].color)
  text(b,117,narrow?51:61,combat?(heat?combat.vent.toFixed(1)+' s':Math.round(combat.heat*100)+'%'):Math.round(st.charge)+'%',warning?orange:white)
  bar(w*.707,137,w*.244,16,combat?combat.heat:st.charge/100,warning?'#ff6644':combat?orange:aqua)
  if(combat&&narrow){
@@ -207,7 +208,7 @@ function leftScreen(map,st){
  }
  text(314,64,32,'NEXT',aqua)
  text(314,129,54,g?Math.max(0,Math.round(g.s-st.s))+' m':'—')
- text(314,174,26,'SECTOR 0'+(st.zone+1),orange)
+ text(314,174,26,st.escort?'LEG '+(st.leg+1)+' / '+st.path.spec.legs:'SECTOR 0'+(st.zone+1),orange)
 }
 function rightScreen(map,st){
  const {c,text,bar,line}=paint(map)
@@ -240,7 +241,11 @@ export function cockpitRig(parent){
   const kick=st.combat?.kick||0
   set.deck.position.set(-st.bank*.007,st.tilt*.016-kick*.004,-st.hot*.012)
   set.deck.rotation.z=-st.bank*.012+st.damage*.008*sin(37*t)
-  const id=st.zone+':'+st.escort+':'+st.cleared
+  const id=st.zone+':'+st.escort+':'+st.cleared+':'+st.setup.frame+':'+st.setup.weapon
+  if(kind!==id){
+   copper.color.set(fleet[st.setup.frame].paint)
+   light.color.set(emitters[st.setup.weapon].color).multiplyScalar(1.62)
+  }
   if(t-last>=.044||t<last||kind!==id){
    last=t;kind=id;centerScreen(set.map,st)
    if(!narrow){leftScreen(set.sides[0],st);rightScreen(set.sides[1],st)}
