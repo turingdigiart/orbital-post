@@ -150,7 +150,7 @@ export function makeEffects(parent,ship){
      else sTransform.set(sign*3.034,.039,.847+1.776)
      sTransform.applyQuaternion(panel.quaternion).add(panel.position)
    }
-   e.m.material.uniforms.hue.value.setHex(ship.frame===2?inner?0xff5319:0xffbc46:inner?0x088fff:0x69eaff)
+   e.m.material.uniforms.hue.value.setHex(ship.family===2?inner?0xff5319:0xffbc46:inner?0x088fff:0x69eaff)
    location.copy(sTransform).applyMatrix4(s.matrixWorld)
    e.step(location,dt,t,camera,inner?.79+hot*.61:.22+hot*.93+roll*.76,1+.57*hot)
    e.m.visible=!inside;

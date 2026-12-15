@@ -31,7 +31,7 @@
 <symbol id="ic-boost" viewBox="0 0 24 24"><path d="m5 18 7-6 7 6M5 10l7-6 7 6" stroke-width="2.6"/></symbol>
 </defs></svg>
 <div id="shell" data-mode="auto">
- <canvas id="space" aria-label="可操作的三维深空邮路。WASD 或方向键移动，Shift 加速，空格翻滚，C 换视角。B 开始护航，按住 J 开火。" role="img"></canvas>
+ <canvas id="space" aria-label="可操作的三维深空邮路。WASD 或方向键移动，Shift 加速，空格翻滚，C 换视角。B 开始护航，按住 J 开火，I 闪避，按住 U 开护罩。" role="img"></canvas>
  <div id="startScreen"><div class="crest"><svg><use href="#ic-logo"/></svg></div><strong>引力邮局</strong><span id="loader">正在启动飞行系统</span><div id="loadMeter"><div></div></div></div>
  <div id="ui">
   <header>
@@ -62,8 +62,9 @@
     <div id="pilot"><i></i><i></i><i></i><i></i><strong>自动驾驶</strong><span class="hyphen"></span><span id="region">AMBER RINGS</span></div>
     <h1 id="zoneName">熔金星环</h1>
     <div id="homeDock">
-     <button id="hangar" title="星港机库（G）"><svg><use href="#ic-auto"/></svg>机库 <kbd>G</kbd></button>
-     <button id="mapOpen" title="战役航图（L）">战役航图 <span id="mapProgress">00 / 15</span></button>
+     <button id="hangar" title="星港机库（G）"><svg><use href="#ic-auto"/></svg>机库 · 21 款试飞 <kbd>G</kbd></button>
+     <button id="modsOpen" title="升级闪避和护罩，调整外观">闪避 · 护罩</button>
+     <button id="mapOpen" title="战役航图（L）">航图 <span id="mapProgress">00 / 15</span></button>
     </div>
     <div id="playModes">
      <button class="cta" id="escort" title="开始所选护航任务（B）"><svg><use href="#ic-burst"/></svg><span>深空护航<small id="escortStage">01 落日哨站</small></span><kbd>B</kbd></button>
@@ -87,15 +88,17 @@
    <div><b id="missionName"></b><span id="taskGates"></span></div>
    <strong id="taskText"></strong>
    <div id="legInfo"></div><div id="bossTip" hidden>松开加速，留出交战时间</div>
+   <div id="defenseBar"><span id="dashState">闪避</span><span id="guardState">护罩</span><i><b></b></i></div>
    <div id="fireState"><span id="fireLabel">热量 0%</span><i><b></b></i></div>
   </section>
   <div id="alarm" hidden></div>
+  <div id="reward" hidden><b></b><small></small></div>
   <div id="targetLock" hidden><div class="bracket"><i></i><i></i><i></i><i></i></div><span id="targetLabel"></span><div id="targetBar"><i></i></div></div>
   <div id="keys">
    <span class="auto"><em>拖动环视</em><em><kbd>C</kbd> 镜头</em><em><kbd>H</kbd> 隐藏界面</em></span>
    <span class="manual"><em><kbd>WASD</kbd> 移动</em><em class="battleOnly"><kbd>J</kbd> 开火</em><em><kbd>Shift</kbd> 加速</em><em><kbd>空格</kbd> 翻滚</em></span>
   </div>
-  <div id="touch" class="manual"><button id="fire" class="battleOnly" title="按住连续开火"><svg><use href="#ic-burst"/></svg>开火</button><button id="turbo"><svg><use href="#ic-boost"/></svg>加速</button><button id="roll"><svg><use href="#ic-turn"/></svg>翻滚</button></div>
+  <div id="touch" class="manual"><button id="fire" class="battleOnly" title="按住连续开火"><svg><use href="#ic-burst"/></svg>开火</button><button id="guard" class="battleOnly" title="按住开启护罩（U）"><svg><use href="#ic-shield"/></svg>护罩</button><button id="dash" class="battleOnly" title="按方向闪避（I）"><svg><use href="#ic-go"/></svg>闪避</button><button id="turbo"><svg><use href="#ic-boost"/></svg>加速</button><button id="roll"><svg><use href="#ic-turn"/></svg>翻滚</button></div>
   <div id="reticle" hidden><svg viewBox="-23 -23 46 46"><path d="M-20 0h11m18 0h11M0-20v8m0 24v8"/><circle r="7.5"/><circle r="1.5" fill="currentColor"/></svg></div>
   <div id="waypoint" hidden><span></span></div>
   <div id="lead" hidden><svg viewBox="-16 -16 32 32"><path d="M0-11 11 0 0 11-11 0Z"/><circle r="1.5" fill="currentColor"/></svg></div>
@@ -115,11 +118,23 @@
    <h2 id="menuTitle">飞行指南</h2>
    <div id="storageNote" role="status" hidden></div>
    <div id="manualText">
+    <div class="touchManual">
+     <p><b>深空护航</b>　在首页点「航图」，选好关卡后点「出发」。上次飞到了中继站，就点「续飞」。本段任务和穿门数在右上角。</p>
+     <p><b>飞行</b>　一根手指拖动星空，另一根手指按住「开火」。准星靠近敌机就会锁定。热量满格时，会停火一小会儿。</p>
+     <p><b>闪避</b>　箭头指向光弹来处。往想躲的方向拖动，倒计时一变红就点「闪避」。</p>
+     <p><b>护罩</b>　按住「护罩」挡光弹，松手后会慢慢回充。破罩后要等它恢复，再按一次。光弹快打中时开罩还能反击。3 秒内再来一次精准闪避或格挡就能连击，最多 5 次。</p>
+     <p><b>试飞和改装</b>　在「机库」选一架，点下方「试飞」。想换一架就暂停，再回机库。试飞不存档。在「改装」里可以换涂装、调护罩颜色、升级护罩和闪避。</p>
+     <p><b>补给</b>　连续穿过 5 座星门能补一格护盾。点左上方「时间回溯」可退回最多 3 秒，每段一次。每飞完一段，远征进度就会保存。送达整关后，材料和星币才入库。</p>
+     <p><b>普通和极限</b>　这两种模式都用「翻滚」躲陨石。普通挑战每段过 8 座门，极限要在限时内过 10 座移动星门。主动护罩和闪避只在护航和试飞里可用。</p>
+    </div>
+    <div class="keyManual">
     <p><b>深空护航</b>　在「战役航图」选关，按 B 出发或续飞。全程 15 关，每关有 4 至 6 段。按右上角的提示穿过星门，完成本段任务。第 5、10、15 关的首领都在最后一段。</p>
     <p>准星靠近敌机就会锁定。按住 J、鼠标左键或屏幕上的「开火」连射。热量满格后会短暂停火，冷却完就能继续。</p>
-    <p>红色光弹飞来时，横移或翻滚躲开。护盾耗尽后，光弹会损伤机体。首领现身后松开加速，多留点时间交战。</p>
+    <p><b>闪避和护罩</b>　只在深空护航和试飞中可用。按方向键选方向，再按 I 闪避。按住 U 开护罩，松开后回充。破罩后先等它恢复，再按 U。左上角的三格护盾是最后一道防线。</p>
+    <p><b>看倒计时</b>　箭头指向光弹来处。光弹贴近时闪避，或在命中前一刻开护罩反击。抓准时机能降温、补充推进能量。3 秒内接上下一次，最多连击 5 次。普通挑战和极限投递仍用空格翻滚。</p>
+    <p>首领现身后松开加速，多留点时间交战。暮潮之眼合拢护环时，可以用精准格挡击穿它。</p>
     <p><b>中继补给</b>　每飞完一段，系统就会保存进度，补满护盾、机体和能量。中途退出会回到上一座中继站。按 R 重飞当前段。</p>
-    <p><b>机库</b>　在自动驾驶时按 G，可更换或升级机体和武器。掠星机掉合金，菱翼机掉晶片，首领掉星核。整关送达后，材料和得分换来的星币一起入库。首次送达还能多拿一笔星币。</p>
+    <p><b>机库</b>　自动驾驶时按 G，21 款机体都能试飞。试飞不存档，按 G 回机库。「改装」里可以换涂装、调护罩颜色、升级闪避和护罩。掠星机掉合金，菱翼机掉晶片，首领掉星核。整关送达后，材料和得分换来的星币一起入库。首次送达还能多拿一笔星币。</p>
     <p><b>普通挑战</b>　飞船自动前进，方向由你控制。每段有 <b>12 座星门</b>，穿过至少 <b>8 座</b> 就能过关。捡起金色信封可以加分、补充能量。</p>
     <p>让准星落入光环中央。越接近中心，分数越高。连过 5 座星门恢复一格护盾。带红色警示圈的陨石会损伤护盾，翻滚可以躲避。</p>
     <p>每段可<b>回溯一次</b>。按 T 或点时钟，最多退回 3 秒。得分、信件、护盾和战况都会回到那一刻。</p>
@@ -127,12 +142,13 @@
     <div class="hintTable">
      <div><kbd>W A S D</kbd> 或方向键<span>上下左右移动</span></div>
      <div><kbd>Shift</kbd> 长按<span>消耗能量加速</span></div>
+     <div><kbd>I</kbd> 闪避　<kbd>U</kbd> 按住<span>开护罩</span></div>
      <div><kbd>空格</kbd> 或 <kbd>Q</kbd> <kbd>E</kbd><span>翻滚闪避</span></div>
      <div><kbd>C</kbd> <kbd>H</kbd> <kbd>K</kbd><span>换镜头、隐藏界面、拍照</span></div>
      <div><kbd>P</kbd> <kbd>R</kbd> <kbd>M</kbd><span>暂停、重试、声音</span></div>
     </div>
     <p class="mouseGuide">挑战时按住左键拖动来驾驶。按住右键环视，滚轮缩放。自动驾驶中按 1、2、3 可直接换星域。</p>
-    <p class="fingerGuide">左手拖动星空，右手开火、加速或翻滚。自动驾驶时可拖动画面环视。点上方的星域名称直接跃迁。</p>
+    </div>
    </div>
    <div id="finishText"></div>
    <button id="rescue" hidden><svg><use href="#ic-clock"/></svg><span>回到 3 秒前</span><kbd>T</kbd></button>
@@ -158,13 +174,15 @@
    <aside id="portPanel">
     <nav id="portTabs" aria-label="机库选项">
      <button data-tab="ships">机体</button><button data-tab="gear">武器</button>
+     <button data-tab="mods">改装</button>
      <button data-tab="map">航图</button><button data-tab="save">存档</button>
     </nav>
     <div id="portScroll"></div>
     <div id="portNote" role="status" aria-live="polite"></div>
     <div id="portFoot">
      <div id="loadout"></div>
-     <button id="launch" class="cta"><svg><use href="#ic-play"/></svg><span id="goText"></span><svg><use href="#ic-go"/></svg></button>
+     <div id="launchRow"><button id="practice" title="试飞本机，不影响存档">免费试飞</button>
+     <button id="launch" class="cta"><svg><use href="#ic-play"/></svg><span id="goText"></span><svg><use href="#ic-go"/></svg></button></div>
     </div>
    </aside>
   </div>

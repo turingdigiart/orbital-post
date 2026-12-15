@@ -1,6 +1,6 @@
 {
   "name": "orbital-post",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "license": "MIT",
   "description": "Orbital Post 3D with a 15-stage escort campaign and a 3D hangar and the original Classic gravity puzzle. Both games work offline.",
@@ -9,7 +9,7 @@
   },
   "scripts": {
     "build": "node scripts/build.cjs",
-    "test": "node test/check.cjs && node test/classic.cjs && node test/escort.cjs && node test/career.cjs",
+    "test": "node test/check.cjs && node test/classic.cjs && node test/escort.cjs && node test/career.cjs && node test/fleet.cjs",
     "test:audio": "node test/audio.cjs",
     "test:browser": "node test/browser.cjs",
     "test:balance": "node test/balance.cjs"

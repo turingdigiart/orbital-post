@@ -10,9 +10,13 @@ const v003 = {
   flight: 'deb91e59a66816b943d91c6f17f1dbf9f3d54d8cf6dcfe85a565b1d3328db632',
   classic: '25150a73db3c81dfa17f760fc9b38c4a4c4b816d43c994a34e6ed1937515c1bb'
 }
-const baseline = {
+const v004 = {
   flight: '2f1cee701f40ba630b18432aab2ab22f984622b0aed035f429b73d96f3a2291a',
   classic: 'f764d745b98713cea465f29ed66e49c050912b214ac28393468c0efdda60359d'
+}
+const baseline = {
+  flight: '6d8d297a0d16eb6f14d0dcfb55ca582747fab43ea4f7cc658b7a88d0cf37e1b0',
+  classic: v004.classic
 }
 for (const name of Object.keys(baseline)) {
   const html = build[name]()
@@ -26,7 +30,7 @@ for (const name of Object.keys(baseline)) {
   const hash = build.digest(html)
   console.log('Checked', name, hash)
   if (process.argv.includes('--baseline')) {
-    if (name === 'flight') assert.ok(![flightV001, flightV002].includes(hash), 'Expected the campaign')
+    if (name === 'flight') assert.ok(![flightV001, flightV002, v004.flight].includes(hash), 'Expected the v005 fleet and defense systems')
     assert.notEqual(hash, v003[name], 'Expected the v004 sound redesign')
     assert.equal(hash, baseline[name], 'Current offline build differs: ' + name)
   }

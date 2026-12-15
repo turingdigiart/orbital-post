@@ -1,4 +1,5 @@
 import {clamp,mix,smooth,sin,cos,rng,fill} from './lib.js'
+import {hitRadius,rollCover,intercept} from './defense.js'
 import {createPath} from './path.js'
 import {missions,starter} from './career.js'
 export {missions}
@@ -35,7 +36,7 @@ export const drones={
  dart:{name:'掠星机',hp:43,r:2.55,reload:2.19,delay:.72,value:320},
  kite:{name:'菱翼机',hp:62,r:3.42,reload:2.43,delay:.82,value:560},
  halo:{name:'日轮守钟人',hp:930,r:6.2,reload:2.07,delay:.92,value:2400,chief:true},
- mirror:{name:'冰镜织者',hp:1480,r:6.3,reload:1.95,delay:.86,value:3000,chief:true},
+ mirror:{name:'冰镜织者',hp:1730,r:6.3,reload:1.95,delay:.86,value:3000,chief:true},
  crown:{name:'暮潮之眼',hp:2010,r:6.1,reload:1.81,delay:.82,value:3600,chief:true}
 }
 const collectionKeys=['enemies','bolts','bursts']
@@ -62,11 +63,12 @@ export function clearCombat(c){
  c.enemies.length=c.bolts.length=c.bursts.length=0
  c.lock=-1;c.danger=c.kick=c.hitFlash=c.cooldown=c.vent=c.heat=0
 }
-function spawn(c,[start,type,side],level){
+function spawn(c,[start,type,side],level,leg){
  const p=drones[type],id=c.wave++,chief=!!p.chief
+ const introductory=!level&&leg<2&&id%2||level<3&&id%3===1
  const hp=chief?p.hp:Math.round(p.hp*(1+level*.087+level*level*.0125))
- c.enemies.push({id,type,chief,side,age:0,hp,maxHp:hp,r:p.r,flash:0,guard:false,
-  x:0,y:0,d:155,bank:0,wind:0,next:chief?1.47:type==='kite'?1.21:.88,px:0,py:0,volley:0})
+ c.enemies.push({id,type,chief,side,age:0,hp,maxHp:hp,r:p.r,flash:0,guard:false,breach:0,
+  x:0,y:0,d:155,bank:0,wind:0,next:chief?1.11:introductory?1.51:type==='kite'?.59:.36,px:0,py:0,volley:0})
 }
 function move(e,guide){
  const t=e.age,id=e.id,side=e.side,master=e.chief,heavy=e.type==='kite'
@@ -78,19 +80,33 @@ function move(e,guide){
  e.y=guide.y+(master?5+cos(t*1.42)*3.6:heavy?cos(t*1.93+id)*5.7:sin(t*1.43+id)*3.7)+escape*28
  e.d=mix(145,master?65:heavy?49:36,arrive)+4.9*sin(t*1.77+id)-escape*16
  e.bank=(heavy?.27:.47)*cos(t*(heavy?1.19:2.31)+id)+side*(.7*(1-arrive)+escape)
- e.guard=e.type==='crown'&&e.age>3&&e.age%5.5<.82
+ e.guard=e.breach<=0&&e.type==='crown'&&e.age>3&&e.age%5.5<.82
 }
-function launch(c,e){
+function launch(st,c,e){
  const master=e.chief,heavy=e.type==='kite'
  const shots=e.type==='mirror'?[-2,-1,0,1,2]:e.type==='crown'?[-1.6,-.8,0,.8,1.6]:master?[-1,0,1]:heavy?[-.55,0,.55]:[0]
- const crossing=master?.84:heavy?.87:1.02
+ const crossing=(master?.82:heavy?.91:.96)-st.level*.008
+ const commit=master?.43:Math.max(.43,.61-.012*st.level)
+ const token=e.id*128+e.volley
  const a=e.type==='mirror'?Math.PI*(e.volley%2?.75:.25):e.type==='crown'?e.volley*1.14:master&&e.volley%2===1?Math.PI/2:0
  for(const k of shots){
   const targetX=e.px+cos(a)*k*6.9,targetY=e.py+sin(a)*k*6.9
   c.bolts.push({hostile:true,x:e.x,y:e.y,d:e.d,dx:(targetX-e.x)/crossing,dy:(targetY-e.y)/crossing,
-    dz:-e.d/crossing,age:0,side:k,tx:targetX,ty:targetY,source:e.id})
+    dz:-e.d/crossing,age:0,side:k,tx:targetX,ty:targetY,source:e.id,token,
+    ox:targetX-e.px,oy:targetY-e.py,master,commit,eta:crossing})
  }
  e.volley++
+}
+// Follow a moving pilot during the charge and the first part of flight.
+// At commitment the impact point is frozen; last-second changes in direction
+// work. Every projectile in a fan has the same expiry, with its own offset.
+function pursue(st,b){
+ const t=b.eta
+ if(t<=b.commit)return
+ const gain=(b.master?.36:.21)+.008*st.level
+ b.tx=st.x+b.ox+clamp(st.dx,-18,18)*t*gain
+ b.ty=st.y+b.oy+clamp(st.dy,-18,18)*t*gain
+ b.dx=(b.tx-b.x)/t;b.dy=(b.ty-b.y)/t
 }
 function aim(st,c){
  let best=null,rank=Infinity
@@ -122,9 +138,19 @@ function fire(st,c,lock){
  c.kick=1;c.cooldown+=kit.period;c.heat=clamp(c.heat+kit.heat)
  if(c.heat>=.999)c.vent=kit.vent
 }
+function retaliate(st,b,notify){
+ const c=st.combat
+ const e=c.enemies.find(o=>o.id===b.source&&o.hp>0)||c.enemies.find(o=>o.hp>0)
+ if(!e)return
+ const damage=e.chief?Math.min(Math.round(e.maxHp*.056),st.setup.damage*2):Math.min(e.maxHp,st.setup.damage*4)
+ e.breach=1.15;e.guard=false
+ // Resolve the pulse immediately. The luminous arc is visual only.
+ c.bursts.push({id:e.id,d:e.d,x:e.x,y:e.y,r:e.r,age:0,reflected:true})
+ resolveHit(st,c,e,{damage,counter:true},notify)
+}
 function resolveHit(st,c,e,b,notify){
  if(e.guard)return
- e.hp=Math.max(0,e.hp-b.damage);e.flash=1;c.hits++;c.hitFlash=1
+ e.hp=Math.max(0,e.hp-b.damage);e.flash=1;if(!b.counter)c.hits++;c.hitFlash=1
  if(e.hp>0){notify('spark',e);return}
  c.kills++
  if(e.type==='kite')c.kites++
@@ -139,7 +165,7 @@ function resolveHit(st,c,e,b,notify){
 // from hitting the same craft twice during consecutive simulation steps.
 export function stepCombat(st,held,dt,notify,hurt){
  const c=st.combat,m=st.path.spec
- while(c.wave<m.waves.length&&m.waves[c.wave][0]<=st.s)spawn(c,m.waves[c.wave],st.level)
+ while(c.wave<m.waves.length&&m.waves[c.wave][0]<=st.s)spawn(c,m.waves[c.wave],st.level,st.leg)
  c.cooldown=Math.max(0,c.cooldown-dt);c.kick=Math.max(0,c.kick-dt*7.2)
  c.hitFlash=Math.max(0,c.hitFlash-dt*6.7)
  c.heat=Math.max(0,c.heat-dt*(c.vent>0?1.1/c.setup.vent:held?.094:.59))
@@ -152,11 +178,11 @@ export function stepCombat(st,held,dt,notify,hurt){
   if(!boss&&e.age>6.9){c.enemies.splice(i,1);continue}
   const lastX=e.x,lastY=e.y
   e.age+=dt;e.flash=Math.max(0,e.flash-7*dt)
-  move(e,guide);e.vx=(e.x-lastX)/dt;e.vy=(e.y-lastY)/dt
+  e.breach=Math.max(0,e.breach-dt);move(e,guide);e.vx=(e.x-lastX)/dt;e.vy=(e.y-lastY)/dt
   if(e.wind>0){
-   e.wind=Math.max(0,e.wind-dt)
+   e.px=st.x;e.py=st.y;e.wind=Math.max(0,e.wind-dt)
    if(!e.wind){
-    launch(c,e);notify('incoming',e);e.next=e.age+p.reload-(boss&&e.hp<p.hp/2?.47:.024*st.level)
+    launch(st,c,e);notify('incoming',e);e.next=e.age+p.reload-(boss?.3+(e.hp<p.hp/2?.41:0):.024*st.level)
    }
   }else if(e.age>=e.next&&(boss||e.age<5.03)){
    e.wind=p.delay;e.px=st.x;e.py=st.y
@@ -169,14 +195,16 @@ export function stepCombat(st,held,dt,notify,hurt){
  c.close=0
  for(let i=c.bolts.length-1;i>=0;i--){
   const b=c.bolts[i],d0=b.d
+  if(b.hostile){pursue(st,b);b.eta=Math.max(0,b.eta-dt)}
   b.x+=b.dx*dt;b.y+=b.dy*dt;b.d+=b.dz*dt;b.age+=dt
   let remove=b.age>2.4||b.d>159
   if(b.hostile){
    if(Math.hypot(st.x-b.tx,st.y-b.ty)<4.4)c.close=Math.max(c.close,1-b.d/80)
    if(b.d<=0){
     remove=true
-    if(Math.hypot(st.x-b.tx,st.y-b.ty)<2.65){
-     if(st.t-st.rollTime<.773){
+    const hit=Math.hypot(st.x-b.tx,st.y-b.ty)<hitRadius
+    if(!intercept(st,b,hit,notify,o=>retaliate(st,o,notify))&&hit){
+     if(st.t-st.rollTime<rollCover){
       if(st.t-st.lastDodge>.3){c.dodged++;st.score+=100;st.lastDodge=st.t;notify('evade',b,100)}
      }else if(st.t-st.impactTime>=1.14){
       hurt(b);if(st.ended)return

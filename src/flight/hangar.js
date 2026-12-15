@@ -33,8 +33,8 @@ function windowView(scene){
   for(let i=0;i<4;i++){
    const pillar=group(frame,side*(10.55+i*2),1.3,6-i*4)
    pillar.rotation.z=-side*.14
-   box(pillar,deep,0,0,0,1.04,21,1.93)
-   for(let j=0;j<9;j++){
+   box(pillar,deep,0,2.67,0,1.04,27.7,1.93)
+   for(let j=0;j<12;j++){
     box(pillar,alloy,0,j*2.1-8,-.3,1.47,.34,2.83)
     box(pillar,j%3===2?amber:sky,-side*.55,j*2.1-7.1,-.98,.114,1.31,.18)
    }
@@ -55,9 +55,11 @@ function windowView(scene){
  }
  for(let i=0;i<6;i++){
   const z=i*3.97-12
-  box(frame,deep,0,7.99,z,40,1.1,3.99)
-  for(let side of [-1,1])box(frame,white,side*6.7,7.42,z,.31,.09,3.49)
-  box(frame,alloy,0,7.34,z,35,.33,.47)
+  // A 17.9 m orbit reaches 12.72 m at maximum elevation. Keep the roof
+  // and all its service rails above the entire camera envelope.
+  box(frame,deep,0,15.19,z,40,1.1,3.99)
+  for(let side of [-1,1])box(frame,white,side*6.7,14.62,z,.31,.09,3.49)
+  box(frame,alloy,0,14.54,z,35,.33,.47)
  }
  for(let j=0;j<4;j++)box(frame,j%2===1?alloy:deep,0,-2.26-j*.97,9+j*1.21,37,.71,1.01)
  flatMerge(frame)
@@ -122,7 +124,8 @@ export function hangarScene(post){
   hotspots.push(flare(scene,s<0?0xee7a39:0x19c2ff,4.1,V(6*s,-1.72,2.88),.56))
  }
  let yaw=.23,angle=.23,pitch=.363,tilt=.363,t=0,hold=0
- function select(a,b){ship.select(a,b);hold=1.15}
+ let live=false
+ function select(a,b,kit,preview=false){ship.select(a,b,kit);live=preview;hold=1.15}
  function rotate(x,y){angle+=x;tilt=clamp(tilt+y,-.01,.79);hold=4}
  function reset(){angle=.23;tilt=.363;hold=1.53}
  function draw(dt,rect){
@@ -133,18 +136,19 @@ export function hangarScene(post){
   yaw=mix(yaw,angle,k);pitch=mix(pitch,tilt,k)
   const viewW=Math.max(rect.width,1),viewH=Math.max(rect.height,1)
   const dist=17.9
-  cam.fov=Math.atan(Math.max(14.8*h/viewW,8.9*h/viewH)/(2*dist))*360/PI
+  const vertical=8.9+3.24*clamp((pitch-.37)/.42)
+  cam.fov=Math.atan(Math.max(14.8*h/viewW,vertical*h/viewH)/(2*dist))*360/PI
   cam.position.set(.542*dist*cos(pitch),dist*sin(pitch),-.84*dist*cos(pitch))
   cam.lookAt(0,-.29,0)
   cam.setViewOffset(w,h,(w-viewW)*.5-rect.x,(h-viewH)*.5-rect.y+viewH*.01,w,h)
   ship.root.rotation.y=yaw
   ship.root.position.y=.113*sin(t*1.49)
   ship.root.rotation.z=.011*cos(t*1.47)
-  ship.update(t,.015,.03,0,0)
+  ship.update(t,.015,.03,0,0,live?{active:true,flash:.82,energy:100,age:1}:null)
   skyMap.uniforms.t.value=t
   dial.rotation.y=-t*.088
   hotspots.forEach((x,i)=>x.material.opacity=.53+.21*sin(t*1.42+i*3.14))
   post.draw(scene,cam,{tick:t,pulse:0,hit:0,warp:0,shock:1,boost:0,flash:0,aberration:0,luma:1.16,rewind:0})
  }
- return {draw,rotate,reset,select,scene,cam}
+ return {draw,rotate,reset,select,scene,cam,ship}
 }

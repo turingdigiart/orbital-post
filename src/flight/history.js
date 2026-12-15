@@ -7,19 +7,19 @@ const discrete='shield score combo bestCombo cleared perfect mail lastGate lastC
 const fields=floats.concat(discrete)
 const slots=460,step=1/144,limit=3
 export function flightHistory(st,events){
- const combatFrames=new Array(slots)
+ const combatFrames=new Array(slots),defenses=new Array(slots)
  const items=fill(slots,()=>new Float64Array(fields.length+2))
  let head=-1,count=0,clock=0,from=0,to=0,span=0,cursor=0
  const at=(offset)=>items[(head-offset+slots)%slots]
  function reset(){
-  combatFrames.fill(null);head=-1;count=0;st.rewindLeft=1;st.rewinding=false;st.rewindGlow=st.rewindAge=st.rewindLength=0
+  combatFrames.fill(null);defenses.fill(null);head=-1;count=0;st.rewindLeft=1;st.rewinding=false;st.rewindGlow=st.rewindAge=st.rewindLength=0
  }
  function record(force=false){
   if(st.auto||!st.rewindLeft||st.rewinding||st.warpTime>=0||st.ended)return
   if(!force&&count&&st.t-at(0)[0]<step-1e-6)return
   head=(head+1)%slots;let a=items[head]
   count=Math.min(slots,count+1)
-  if(st.escort)combatFrames[head]=copyCombat(st.combat)
+  if(st.escort){combatFrames[head]=copyCombat(st.combat);defenses[head]={...st.defense}}
   for(let j=0;j<fields.length;j++)a[j]=st[fields[j]]
   let gate=0,mail=0
   for(let j=0;j<12;j++){
@@ -51,7 +51,7 @@ export function flightHistory(st,events){
   const f=clamp((timestamp-prev[0])/Math.max(1e-7,next[0]-prev[0]))
   for(let j=0;j<fields.length;j++)st[fields[j]]=j<floats.length?mix(prev[j],next[j],f):prev[j]
   st.empty=!!st.empty
-  if(st.escort)st.combat=copyCombat(combatFrames[(head-cursor+slots)%slots])
+  if(st.escort){const i=(head-cursor+slots)%slots;st.combat=copyCombat(combatFrames[i]);st.defense={...defenses[i]}}
   const mask=prev[fields.length],bag=prev[fields.length+1]
   for(let k=0;k<12;k++){
    const g=st.path.gates[k],c=st.path.cargo[k];

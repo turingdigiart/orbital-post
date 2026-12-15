@@ -163,7 +163,7 @@ export function makeShip(parent){
  const red=flare(root,0xff451e,.9,V(0,.342,2.328),.88);
  const vertex=wings.map(item=>item.g);
  const port=[V(-4.57,.1,2.57),V(4.57,.1,2.57)]
- return {root,engines,port,wings,update(t,boost,turn,speed,warp){
+ return {root,engines,port,wings,paint:[coral,edge],update(t,boost,turn,speed,warp){
    const f=clamp(boost+.85*warp);
    wings.forEach(({g,s})=>{
      g.rotation.z=s*(.008+.185*f+sin(t*2+s)*.012)-turn*.071;
@@ -180,4 +180,3 @@ export function makeShip(parent){
    })
  }}
 }
-

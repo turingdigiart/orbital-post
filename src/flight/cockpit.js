@@ -1,6 +1,6 @@
 import {T,V,PI,TAU,col,group,mesh,beam,box,metal,glowing,basic,canvasMap,flatMerge,fill,clamp,mix,sin,cos,poly3} from './lib.js'
 
-import {fleet,emitters} from './career.js'
+import {fleet,emitters,colors} from './career.js'
 const graphite=metal(0x1b2639,.39,.56),steel=metal(0x445366,.35,.71),black=metal(0x080f1a,.73,.35)
 const copper=metal(0xb64928,.41,.54),rim=metal(0x859ea4,.32,.78)
 const light=glowing(0x4ee5ff,1.38),gold=glowing(0xff8736,1.78),green=glowing(0x63ffbc,1.4)
@@ -173,7 +173,7 @@ function centerScreen(map,st){
  const {w,text,bar,rect,line}=paint(map),combat=st.combat
  const narrow=w<1000,heat=combat&&combat.vent>0,warning=heat||combat?.heat>.78
  const a=w*.171,b=w*.829,n=w*.5,v=st.speed*(1+st.warp*6.77)
- const accent=fleet[st.setup.frame].paint
+ const accent=colors[st.setup.paint||0][1]||fleet[st.setup.frame].paint
  line(w*.34,22,w*.34,160,'#366277',3);line(w*.66,22,w*.66,160,'#366277',3)
  text(a,48,narrow?28:30,combat?fleet[st.setup.frame].name+' · 星门':'星 门',accent)
  text(a,126,narrow?55:66,pad(st.cleared)+' / 12',st.cleared>=st.required?'#95ffa8':white)
@@ -241,9 +241,9 @@ export function cockpitRig(parent){
   const kick=st.combat?.kick||0
   set.deck.position.set(-st.bank*.007,st.tilt*.016-kick*.004,-st.hot*.012)
   set.deck.rotation.z=-st.bank*.012+st.damage*.008*sin(37*t)
-  const id=st.zone+':'+st.escort+':'+st.cleared+':'+st.setup.frame+':'+st.setup.weapon
+  const id=st.zone+':'+st.escort+':'+st.cleared+':'+st.setup.frame+':'+st.setup.paint+':'+st.setup.weapon
   if(kind!==id){
-   copper.color.set(fleet[st.setup.frame].paint)
+   copper.color.set(colors[st.setup.paint||0][1]||fleet[st.setup.frame].paint)
    light.color.set(emitters[st.setup.weapon].color).multiplyScalar(1.62)
   }
   if(t-last>=.044||t<last||kind!==id){

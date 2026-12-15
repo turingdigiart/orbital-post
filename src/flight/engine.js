@@ -10,6 +10,7 @@ import {makeEffects} from './effects.js'
 import {cockpitRig} from './cockpit.js'
 import {soundStudio} from './audio.js'
 import {flightHistory} from './history.js'
+import {defenseState,releaseField,updateDefense,startDash,intercept,rollCover,dashTime} from './defense.js'
 import {mailFlight} from './dispatch.js'
 import {escortRoute,missions,startCombat,clearCombat,stepCombat,progress} from './combat.js'
 import {makePatrol} from './patrol.js'
@@ -28,8 +29,8 @@ function graphics(canvas){
 }
 export function makeEngine(canvas,events,display=graphics){
  const {post,scene,cam,lights,universe,ship,gates,debris,cockpit,fx,sound,patrol,makeDelivery}=display(canvas)
- const control={keys:new Set(),fire:false,ptr:false,steerX:0,steerY:0,boost:false,orbit:false,az:0,el:.34,zoom:1,returnCam:0,autoSpin:true}
- const st={auto:true,escort:false,level:0,leg:0,setup:starter,checkpoint:null,nextCheckpoint:null,combat:null,lastDodge:-3,zone:0,path:routes[0],s:0,t:0,elapsed:0,total:0,speed:76,angle:0,x:0,y:0,dx:0,dy:0,tx:0,ty:0,
+ const control={keys:new Set(),fire:false,guard:false,ptr:false,steerX:0,steerY:0,boost:false,orbit:false,az:0,el:.34,zoom:1,returnCam:0,autoSpin:true}
+ const st={auto:true,practice:false,defense:null,escort:false,level:0,leg:0,setup:starter,checkpoint:null,nextCheckpoint:null,combat:null,lastDodge:-3,zone:0,path:routes[0],s:0,t:0,elapsed:0,total:0,speed:76,angle:0,x:0,y:0,dx:0,dy:0,tx:0,ty:0,
    hot:0,charge:100,empty:false,shield:3,rollTime:-20,rollDir:1,recover:0,throttle:0,warp:0,warpTime:-1,targetZone:0,
    jump:false,flash:0,aberr:0,damage:0,shock:1,pulse:0,thump:0,impactTime:-3,
    score:0,startScore:0,combo:0,bestCombo:0,cleared:0,perfect:0,mail:0,lastGate:-1,lastCargo:-1,chain:0,stageDone:0,
@@ -49,12 +50,12 @@ export function makeEngine(canvas,events,display=graphics){
    cam.updateProjectionMatrix();post.resize(w,h,viewport.dpr)
  }
  function resetControls(){
-   control.keys.clear();control.fire=false;control.ptr=false;control.boost=false;control.orbit=false;control.autoSpin=true;control.steerX=control.steerY=0
+   control.keys.clear();control.guard=false;control.fire=false;control.ptr=false;control.boost=false;control.orbit=false;control.autoSpin=true;control.steerX=control.steerY=0
  }
  function terrain(i,keep=false){
    st.zone=i;st.path=st.escort?escortRoute(st.level,st.leg):(st.expert?express:routes)[i];st.s=0;st.x=st.y=st.dx=st.dy=st.bank=st.tilt=0;st.courseTime=0;
    st.limit=deadlines[i];st.required=st.escort?st.path.spec.gates:st.expert?10:8
-   st.combat=st.escort?startCombat(st.setup):null;st.lastDodge=st.t-2;st.reason=''
+   st.combat=st.escort?startCombat(st.setup):null;st.defense=st.escort?defenseState(st.setup):null;st.lastDodge=st.t-2;st.reason=''
    st.rewindAge=0
    if(st.expert)updateOrbit(st.path,0)
    st.charge=100;st.shield=3;st.empty=false;st.combo=st.cleared=st.perfect=st.mail=0;st.lastGate=-1;st.lastCargo=-1;st.rollTime=st.t-6;st.pulse=st.damage=0;st.shock=1;
@@ -75,6 +76,7 @@ export function makeEngine(canvas,events,display=graphics){
  }
  function reset(auto,chapter=0,startCam=false,expert=st.expert,escort=false){
   resetControls();sound.clear?.()
+  if(!escort)st.practice=false
   st.escort=!auto&&!!escort;st.expert=!st.escort&&!auto&&!!expert;st.dispatch=-1
   st.auto=auto;st.ended=false;st.paused=false;st.startScore=0;st.score=0;st.bestCombo=0;st.chapter=chapter;st.stageDone=0;
   st.camera=auto?3:(st.camera===1?1:0);st.elapsed=0;st.reach=false;st.chain=0;st.assist=auto?0:3.5;st.intro=auto;st.thump=0;control.zoom=1;
@@ -83,7 +85,7 @@ export function makeEngine(canvas,events,display=graphics){
    const cp=st.checkpoint
    st.elapsed=cp.elapsed/1000;st.score=cp.score;st.bestCombo=cp.bestCombo;st.stageDone=cp.leg
   }else{st.leg=0;st.checkpoint=null}
-  ship?.select?.(st.setup.frame,st.setup.weapon)
+  ship?.select?.(st.setup.frame,st.setup.weapon,st.setup)
   terrain(chapter)
   if(startCam)st.camera=0;
   st.camTheta=auto&&st.camera===3?-.675:0;st.camElev=auto?.446:.302;st.camRad=auto?12.87:14.7;
@@ -92,12 +94,12 @@ export function makeEngine(canvas,events,display=graphics){
   events('mode',auto)
   if(!auto)sound.effect('launch')
  }
- function escort(level=0,setup=starter,checkpoint=null){
+ function escort(level=0,setup=starter,checkpoint=null,practice=false){
   const m=missions[level]
   if(!m||!Number.isInteger(level))return false
   const cp=checkpoint||baseRun(level)
   if(cp.level!==level||!m.sections[cp.leg])return false
-  st.level=level;st.leg=cp.leg;st.checkpoint={...cp};st.setup=setup
+  st.practice=!!practice;st.level=level;st.leg=cp.leg;st.checkpoint={...cp};st.setup=setup
   reset(false,m.sections[cp.leg].zone,false,false,true)
   return true
  }
@@ -109,14 +111,26 @@ export function makeEngine(canvas,events,display=graphics){
    if(id===2){control.az=st.camTheta-.39;control.el=clamp(st.camElev,.19,.78);control.autoSpin=true}
    st.camera=(id+4)%4;st.viewAge=0;control.zoom=1;st.aberr=.31;sound.effect('camera',{id:st.camera});events('camera',st.camera)
  }
+ function dash(x=0,y=0){
+   if(!x&&!y){
+    const keys=control.keys
+    x=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'))
+    y=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))
+    if(control.ptr&&!x&&!y){x=control.steerX-st.x;y=control.steerY-st.y}
+   }
+   const ok=startDash(st,x,y,combatEvent)
+   if(ok){st.aberr=.28;st.shake=.052}
+   return ok
+ }
  function roll(dir=0){
+   if(st.defense&&(st.defense.active||st.defense.age<dashTime))return false
    if(st.ended||st.paused||st.rewinding||st.warpTime>=0||st.t-st.rollTime<1.37||st.charge<10&&!st.auto)return false
    st.rollTime=st.t;st.rollDir=dir||((st.dx>=0)?-1:1);if(!st.auto)st.charge=Math.max(0,st.charge-10)
    st.aberr=.31;sound.effect('roll',{pan:st.rollDir*.92});events('roll',st.rollDir);return true
  }
  function warpTo(i,skip=false){
   if(st.warpTime>=0||st.ended)return
-  st.warpTime=0;st.targetZone=(i+3)%3;st.jump=false;st.skip=skip;st.impactTime=st.t;
+  releaseField(st.defense);st.warpTime=0;st.targetZone=(i+3)%3;st.jump=false;st.skip=skip;st.impactTime=st.t;
   st.rollTime=st.t-4;st.shake=.147;sound.effect('warp');events('warp',st.targetZone)
  }
  function takeOver(atStart=false){
@@ -139,7 +153,7 @@ export function makeEngine(canvas,events,display=graphics){
  }
  function cue(kind,p,n=0){events(kind,p,n)}
  function finish(success,reason){
-  st.reason=reason
+  st.reason=reason;releaseField(st.defense)
   if(st.combat)clearCombat(st.combat)
   st.ended=true;st.reach=success;st.hot=0;st.warpTime=-1;st.warp=0;st.flash=0;
   if(success){
@@ -177,14 +191,14 @@ export function makeEngine(canvas,events,display=graphics){
     if(death){signal(hue,pos,160,22);st.shake=Math.max(st.shake,e.type==='crown'?.28:.11)}
    }
    if(type==='shot')sound.effect(type,{id:e,weapon:st.setup.weapon,heat:st.combat.heat})
-   else sound.effect(type,{type:e?.type,chief:e?.chief?e.type:undefined,pan:((e?.x??st.x)-st.x)/16})
+   else sound.effect(type,{type:e?.type,chief:e?.chief?e.type:undefined,pan:type==='block'||type==='parries'?st.defense.bearingX:type==='dash'?st.defense.dx/10:((e?.x??st.x)-st.x)/16})
    cue(type,e,points)
  }
  function hurt(pos){
    const hull=st.escort&&st.shield<=0
    if(st.shield>0)st.shield--
    else if(st.escort)st.combat.hull--
-   if(st.escort)st.combat.taken++
+   if(st.escort){st.combat.taken++;st.defense.chain=st.defense.chainTime=0}
    st.damage=1;st.shake=st.escort?.46:.62;st.combo=0;st.impactTime=st.t;st.speed*=st.escort?.78:.57;st.charge=Math.max(0,st.charge-8)
    fx.burst(pos,orientation,0xff5b19,112,4,12,.74,st.speed*.96)
    sound.effect('hit',{hull});cue('hit',st.shield)
@@ -216,8 +230,10 @@ export function makeEngine(canvas,events,display=graphics){
     if(!d.passed&&st.s>=d.s){
      d.passed=true;const gap=distAt(d)-d.r;
      if(gap<1.21&&!st.auto){
-      if(st.t-st.rollTime<=.773||st.t-st.impactTime<1.14){
-       if(st.t-st.rollTime<=.773){st.score+=250;sound.effect('evade',{pan:(d.x-st.x)/7});cue('dodge',250)}
+      if(st.escort&&intercept(st,{x:d.x,y:d.y,tx:d.x,ty:d.y},true,combatEvent))continue
+      const rolling=st.t-st.rollTime<=(st.escort?rollCover:.773)
+      if(rolling||st.t-st.impactTime<1.14){
+       if(rolling){st.score+=250;sound.effect('evade',{pan:(d.x-st.x)/7});cue('dodge',250)}
       }else{
        hurt(d.pos);if(st.ended)return
       }
@@ -307,7 +323,7 @@ export function makeEngine(canvas,events,display=graphics){
     st.dx=(q.x-u.x)*st.speed/3.4;st.dy=(q.y-u.y)*st.speed/3.4;
     st.x=approach(st.x,demand.x+.4*sin(.93*t),teleport?2:31,dt)
     st.y=approach(st.y,demand.y+.27*cos(1.86*t),teleport?2:31,dt)
-   }else{
+   }else if(!st.escort||!updateDefense(st,control.guard||keys.has('KeyU'),dt,combatEvent)){
      let mx=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'))
      let my=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))
      let maxSpeed=29.94*(1+.28*st.hot+.11*st.zone)*(st.escort?st.setup.turn:1);
@@ -319,7 +335,8 @@ export function makeEngine(canvas,events,display=graphics){
    }
    if(st.expert&&!teleport)updateOrbit(st.path,st.courseTime)
    if(!teleport)collide(dt)
-   st.bank=approach(st.bank,clamp(-st.dx*.022,-.82,.82),6.87,dt)
+   const dash=st.defense,dashPower=dash&&dash.age<.39?sin(PI*dash.age/.39):0
+   st.bank=approach(st.bank,clamp(-st.dx*.022-dashPower*(dash?.dx||0)*.105,-.93,.93),dashPower?16:6.87,dt)
    st.tilt=approach(st.tilt,clamp(st.dy*.009,-.365,.365),7.71,dt);
    const rollT=clamp((st.t-st.rollTime)/.784);st.angle=TAU*st.rollDir*smooth(0,1,rollT)
    history.record()
@@ -333,7 +350,7 @@ export function makeEngine(canvas,events,display=graphics){
    base.quaternion.copy(orientation).multiply(rotation)
    base.visible=!st.inside
    const intensity=clamp(st.hot+st.warp);
-   ship.update(t,intensity,st.bank,st.speed/122,st.warp)
+   ship.update(t,intensity,st.bank,st.speed/122,st.warp,st.defense,st.inside)
    let ratio=viewport.ratio,short=ratio<1,scale=clamp(1.42/ratio,1,2.38)
    let yaw=0,el=.295,dst=14.97,lean=st.bank*.21-rotationDecay(t)*.022,forward=17,elevation=1.14,horizontal=0
    let angle=57.8+st.hot*12+st.warp*30+st.thump*2.72
@@ -443,5 +460,5 @@ export function makeEngine(canvas,events,display=graphics){
    if(st.expert)coord(st.zone,g.s,future.x,future.y,aim).project(cam)
    return {x:(pred.x+1)*.5,y:(1-pred.y)*.5,gx:(goal.x+1)*.5,gy:(1-goal.y)*.5,ax:(aim.x+1)*.5,ay:(1-aim.y)*.5,dist,err,aligned:err<g.r,perfect:err<g.r*.38,visible:z<-.5,gate:g}
  }
- return {state:st,control,post,escort,simulate,patrol,scene,cam,viewport,ship,lights,universe,gates,debris,fx,sound,resize,reset,pause,terrain,warpTo,takeOver,setCamera,roll,tick,draw,aimInfo,resetControls,rewind,canRewind:history.available}
+ return {state:st,control,post,escort,simulate,patrol,scene,cam,viewport,ship,lights,universe,gates,debris,fx,sound,resize,reset,pause,terrain,warpTo,takeOver,setCamera,roll,dash,tick,draw,aimInfo,resetControls,rewind,canRewind:history.available}
 }

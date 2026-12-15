@@ -89,3 +89,26 @@
 - **Root cause** — The bus gain was applied downstream of event scheduling and the ducking envelope.
 - **Fix** — Reject muted events before synthesizing them. When a group reaches zero, release its voices and returns, and restore the other buses after a muted effects cue. Compare music-only output under simulated event traffic with an otherwise identical render.
 - **Boundary** — The score still responds to flight and combat state. Browser floating-point summation may produce tiny differences between identical renders. The regression checks peak and RMS difference, plus the scheduled voice count.
+
+## v005 hangar and timed defense
+
+### Small screens and high viewing angles
+
+- **Symptom** — At steep upward orbit angles the preview showed a flat dark panel. At short portrait aspect ratios some wing tips also disappeared beyond the preview.
+- **Root cause** — The previous roof was below the camera at the upper limit of a 17.9 m orbit. The framing formula assumed a constant vertical envelope while increasingly showing the longer planform.
+- **Fix** — Raise the roof and service rails above the orbit, lengthen the supports and increase the vertical envelope as elevation increases. Fit atlas frames to projected mesh bounds, with a margin on every side.
+- **Boundary** — Test the actual rendered result at the maximum elevation on small screens. A valid high-resolution WebGL buffer and nonzero draw calls alone cannot detect obstruction.
+
+### Shared materials, coatings and rank fittings
+
+- **Symptom** — A common mounting height left some upgrade bars hidden inside freighter decks. Identical component material references could also carry a preview colour to another airframe.
+- **Root cause** — Original hulls shared material objects and the new load-bearing decks have different heights.
+- **Fix** — Clone only each model’s paint slots. Use elevated mounting hardware on heavy craft and the dome. Validate with front-oblique and chase captures at multiple ranks.
+- **Boundary** — Emitter hardware and identity decals retain their own colours. Model, field and paint caches are independent from inventory ownership.
+
+### Projectile timing and one-shot credits
+
+- **Symptom** — The old aiming point was stale before a pulse arrived. Routine steering removed most threats, while a whole fan could be counted several times by a naive parry.
+- **Root cause** — The target was sampled only at the start of charging and each hostile tracer was an independent object.
+- **Fix** — Track briefly, then freeze the target and expose the remaining flight time. Group the fan by a per-wave token and mark the intercepted volley. Store the complete field, dash and reward state in rewind history.
+- **Boundary** — Timing tests require a real trajectory intersecting the courier. A clear flight path grants no bonus. The continuous demo records the damaged target as well as the field event.

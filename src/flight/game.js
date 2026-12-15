@@ -11,8 +11,8 @@ const shell=$('shell'),space=$('space'),digits=(v,n=2)=>String(Math.round(v)).pa
 let eng,st,pad,frameId,last=0,prevTime=0,nFrames=0,low=0,fast=0,idleTimer=0,menuKind='',drag=null,starting=true,active=true,hide=false,shotHint=0,gameOverAt=-1
 const allChapters=all('#chapters button'),shields=all('.shields i')
 const parts=Array.from({length:gateCount},()=>{let o=document.createElement('i');$('flightTrack').append(o);return o})
-const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<=740;
-let firePointer=null,boostPointer=null,selectedEscort=0,port,receipt=null
+const mobile=()=>matchMedia('(pointer:coarse)').matches||innerWidth<=740;
+let firePointer=null,boostPointer=null,guardPointer=null,selectedEscort=0,port,receipt=null
 let storage
 try{storage=window.localStorage}catch{}
 const store=openStore(storage)
@@ -39,6 +39,7 @@ function visitPort(tab='ships'){
  port.open(tab,selectedEscort)
 }
 function saveFlight(r){
+ if(st.practice)return false
  const result=store.mutate(p=>bank(p,r))
  port?.message()
  return result
@@ -48,8 +49,9 @@ function selectEscort(index){
  selectedEscort=index;syncSelection();return true
 }
 function releaseInputs(){
- drag=null;firePointer=boostPointer=null
- pad.fire=pad.boost=pad.ptr=pad.orbit=false
+ drag=null;firePointer=boostPointer=guardPointer=null
+ pad.fire=pad.boost=pad.ptr=pad.orbit=pad.guard=false
+ $('guard').classList.remove('engaged')
  $('fire').classList.remove('engaged');$('turbo').classList.remove('engaged')
  $('dragRing').classList.remove('dragging')
 }
@@ -85,8 +87,9 @@ function uiMode(){
  shell.dataset.cam=String(st.camera)
  shell.dataset.mode=st.auto?'auto':'drive';put('camText',cameras[st.camera]);shell.classList.toggle('jumping',st.warpTime>=0);
  $('remaining').hidden=!st.expert
- if(!st.auto)put('hint',st.expert?(mobile?'对准白色菱形，加速穿过 10 座星门':'对准白色菱形，按住 Shift 加速，限时穿过 10 座星门'):(mobile?'拖动星空调整位置，穿过 8 座星门':'让准星落到光环内，穿过 8 座星门'))
- if(st.escort)put('hint',mobile?'拖动驾驶，按住「开火」连射':'按住 J 或鼠标左键开火，空格翻滚')
+ if(!st.auto)put('hint',st.expert?(mobile()?'对准白色菱形，加速穿过 10 座星门':'对准白色菱形，按住 Shift 加速，限时穿过 10 座星门'):(mobile()?'拖动星空调整位置，穿过 8 座星门':'让准星落到光环内，穿过 8 座星门'))
+ if(st.escort)put('hint',mobile()?'拖动驾驶，按住开火。倒计时变红时闪避或开护罩。':'J 连射　方向键 + I 闪避　按住 U 开护罩')
+ shell.classList.toggle('trial',st.practice)
  $('message').classList.remove('live');$('dragRing').classList.remove('dragging')
 }
 function events(k,a,b){
@@ -104,7 +107,9 @@ function events(k,a,b){
   parts[st.lastGate].className='no'
   if(!st.auto)speak('错过星门','对准下一道光环','#ffab7a')
   break
- case 'destroy':speak(a.chief?'首领已击破':'击落'+drones[a.type].name,'+'+b+'　'+(a.chief?'星核':a.type==='kite'?'晶片':'合金')+' +1','#ffcc8e');break
+ case 'shatter':speak('护罩破裂','等护罩恢复，再按一次','#ff9264');break
+ case 'block':speak('挡住光弹','松开护罩，等它回充','#91fdff');break
+ case 'destroy':speak(a.chief?'首领已击破':'击落'+drones[a.type].name,st.practice?'+'+b+'　试飞':'+'+b+'　'+(a.chief?'星核':a.type==='kite'?'晶片':'合金')+' +1','#ffcc8e');break
  case 'evade':speak('避开光弹','+'+b);break
  case 'hit':
   if(!st.auto){
@@ -127,7 +132,7 @@ function events(k,a,b){
   }
   break
  case 'finish':
-  if(st.escort&&a){
+  if(st.escort&&a&&!st.practice){
    receipt=saveFlight(totals(st))
    if(receipt)selectEscort(Math.min(14,st.level+1))
   }
@@ -208,8 +213,9 @@ function openMenu(type='pause',reason=''){
   if(st.escort){
    para('第 '+(st.leg+1)+' / '+st.path.spec.legs+' 段 · '+missionLine(st)+'。')
    const r=totals(st)
-   para('本关暂存　合金 '+(r.kills-r.kites-r.bosses)+'　晶片 '+r.kites+'　星核 '+r.bosses+'。整关送达后入库。')
-   para('中途离开会回到本段起点。续飞时会补满机体和护盾。')
+   if(st.practice)para('试飞不花材料，远征进度保持不变。')
+   else para('本关暂存　合金 '+(r.kills-r.kites-r.bosses)+'　晶片 '+r.kites+'　星核 '+r.bosses+'。整关送达后入库。')
+   if(!st.practice)para('中途离开会回到本段起点。续飞时会补满机体和护盾。')
   }
   if(st.expert)para('极限航线还剩 '+Math.max(0,st.limit-st.courseTime).toFixed(1)+' 秒。白色菱形是星门中心的预计位置。')
  }
@@ -246,7 +252,13 @@ function startEscort(level=selectedEscort){
  receipt=null;closeMenu();releaseInputs();eng.escort(level,equipped(store.pilot),store.pilot.checkpoints[level])
  speak(missions[level].name,missionLine(st))
 }
+function practice(setup,level=0,checkpoint=null){
+ receipt=null;closeMenu();releaseInputs()
+ eng.escort(level,setup,checkpoint,true)
+ speak('自由试飞',mobile()?'按住开火　·　点闪避或按住护罩':'试飞不存档　·　从暂停菜单回机库')
+}
 function retry(from=st.zone){
+ if(st.practice)return practice(st.setup,st.level,st.checkpoint)
  if(st.escort)return startEscort(st.level)
  closeMenu();eng.reset(false,from);drag=null;speak(st.path.spec.name,'穿过至少 '+st.required+' 座星门')
 }
@@ -255,10 +267,11 @@ function turnBack(){
  closeMenu();drag=null;eng.rewind()
 }
 function demo(){
- closeMenu();drag=null;eng.reset(true,st.zone)
+ closeMenu();drag=null;st.setup=equipped(store.pilot);eng.reset(true,st.zone)
 }
 function primaryMenu(){
  if(menuKind==='finish'){
+  if(st.practice&&st.reach)return visitPort()
   if(st.escort&&st.reach)return st.level===14||!receipt?visitPort('map'):startEscort(st.level+1)
   retry(st.reach?0:st.zone)
  }else closeMenu()
@@ -380,7 +393,7 @@ function setupInputs(){
  bind('rewind',turnBack);bind('rescue',turnBack)
  bind('expert',()=>driver(true))
  bind('escort',()=>startEscort())
- bind('hangar',()=>visitPort());bind('menuHangar',()=>visitPort());bind('mapOpen',()=>visitPort('map'))
+ bind('modsOpen',()=>visitPort('mods'));bind('hangar',()=>visitPort());bind('menuHangar',()=>visitPort());bind('mapOpen',()=>visitPort('map'))
  bind('report',()=>openMenu('finish','all'))
  if(!document.fullscreenEnabled)$('full').hidden=true;
  allChapters.forEach((b,i)=>{b.onclick=()=>{jumpTo(i);b.blur()}})
@@ -401,6 +414,17 @@ function setupInputs(){
    button.classList.remove('engaged')
   }
  }
+ const guard=$('guard')
+ guard.onpointerdown=e=>{
+  e.preventDefault()
+  if(!st.escort||st.paused||st.ended||st.rewinding||st.warpTime>=0||guardPointer!==null)return
+  guard.setPointerCapture(e.pointerId);guardPointer=e.pointerId;pad.guard=true;guard.classList.add('engaged')
+ }
+ guard.onpointerup=guard.onpointercancel=guard.onlostpointercapture=e=>{
+  if(guardPointer!==e.pointerId)return
+  guardPointer=null;pad.guard=false;guard.classList.remove('engaged')
+ }
+ $('dash').onpointerdown=e=>{e.preventDefault();eng.dash()}
  $('roll').onpointerdown=e=>{e.preventDefault();eng.roll()}
  const flyKeys=new Set(['KeyA','KeyD','KeyW','KeyS','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftLeft','ShiftRight','Space','KeyQ','KeyE'])
  window.addEventListener('keydown',e=>{
@@ -419,6 +443,13 @@ function setupInputs(){
    return
   }
   if((e.code==='Enter'||e.code==='Space')&&e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return
+  if(st.escort&&(e.code==='KeyI'||e.code==='KeyU')){
+   e.preventDefault()
+   if(e.repeat||st.paused||st.ended||st.rewinding||st.warpTime>=0)return
+   if(e.code==='KeyI')eng.dash()
+   else pad.keys.add(e.code)
+   return
+  }
   if(e.code==='KeyJ'&&st.escort){
    e.preventDefault()
    if(!e.repeat&&!st.paused&&!st.ended&&!st.rewinding)pad.keys.add('KeyJ')
@@ -426,7 +457,7 @@ function setupInputs(){
   }
   if(flyKeys.has(e.code)){
     e.preventDefault()
-    if(st.ended)return
+    if(st.ended||st.rewinding||st.paused)return
     if(st.auto)eng.takeOver(true)
     if(!e.repeat){
       if(drag?.mouse&&!drag.orbit&&/^Arrow|^Key[WASD]$/.test(e.code))pad.ptr=false
@@ -442,7 +473,7 @@ function setupInputs(){
    case 'KeyT':turnBack();break
    case 'KeyX':driver(true);break
    case 'KeyB':if(st.auto)startEscort();break
-   case 'KeyG':if(st.auto)visitPort();break
+   case 'KeyG':if(st.auto||st.practice)visitPort();break
    case 'KeyL':if(st.auto)visitPort('map');break
    case 'KeyF':fullscreen();break
    case 'KeyK':photo();break
@@ -468,7 +499,15 @@ function setupInputs(){
    if(!active){eng.resetControls();releaseInputs();if(!mix.open&&!port.active&&!st.auto&&!menuKind&&!st.ended)openMenu()}
  })
  window.addEventListener('blur',()=>{eng.resetControls();releaseInputs()})
- window.addEventListener('resize',()=>{eng.resize();if(st.paused&&!port.active)eng.draw(0)})
+ let portrait=innerWidth<innerHeight
+ window.addEventListener('resize',()=>{
+  const next=innerWidth<innerHeight
+  if(next!==portrait){
+   portrait=next
+   eng.resetControls();releaseInputs()
+  }
+  eng.resize();if(st.paused&&!port.active)eng.draw(0)
+ })
  space.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;eng.sound.freeze(true);put('loader','正在恢复图形设备…');$('startScreen').classList.remove('done')})
  space.addEventListener('webglcontextrestored',()=>location.reload())
 }
@@ -492,7 +531,7 @@ function loop(now){
 function boot(){
  try{
   eng=makeEngine(space,events);st=eng.state;pad=eng.control;eng.resize()
-  port=starport(eng,store,{choose:selectEscort,enter:enterPort,exit:leavePort,start:startEscort})
+  port=starport(eng,store,{choose:selectEscort,enter:enterPort,exit:leavePort,start:startEscort,practice})
   st.setup=equipped(store.pilot)
   selectEscort(Math.min(14,store.pilot.cleared));eng.reset(true,0);eng.tick(.012);hud();setupInputs();
   document.title='引力邮局 3D · 星港远征'

@@ -1,6 +1,7 @@
 import {clamp,PI} from './lib.js'
 import {drones,missions,progress} from './combat.js'
-import {totals,symbols,numbers,bossNotes} from './career.js'
+import {threat} from './defense.js'
+import {fields,totals,symbols,numbers,bossNotes} from './career.js'
 
 const $=id=>document.getElementById(id)
 function write(id,text){
@@ -12,10 +13,10 @@ export function missionLine(state){
 }
 export function showBattle(st,eng){
  const c=st.combat,lock=$('targetLock'),alarm=$('alarm')
- lock.hidden=true;alarm.hidden=true
+ lock.hidden=true;alarm.hidden=true;$('reward').hidden=true
  if(!c||st.ended)return
  const m=st.path.spec,done=progress(st),cleared=done>=m.target
- write('missionName',numbers(st.level+1)+' · '+m.name)
+ write('missionName',st.practice?'试飞 · 不存档':numbers(st.level+1)+' · '+m.name)
  write('legInfo','第 '+(st.leg+1)+' / '+m.legs+' 段　'+m.relay)
  $('bossTip').hidden=m.boss<0||cleared
  if(m.boss>=0){
@@ -33,13 +34,37 @@ export function showBattle(st,eng){
  $('fireState').classList.toggle('vent',c.vent>0||c.heat>.78)
  $('fireState').querySelector('b').style.transform='scaleX('+c.heat+')'
  $('fire').classList.toggle('vent',c.vent>0)
- if(st.rewinding)return
+ const d=st.defense,k=st.setup,sys=$('defenseBar')
+ const touch=innerWidth<=740||matchMedia('(pointer:coarse)').matches
+ sys.style.setProperty('--field',fields[k.field][1])
+ const recovering=d.lock>0||d.energy<15&&!d.active
+ const textDash=d.cooldown>0?d.cooldown.toFixed(1)+' s':st.charge<k.cost?'能量低':'就绪'
+ const guard=d.lock>0?'破罩 '+d.lock.toFixed(1)+' s':(d.active?'开罩 ':'护罩 ')+Math.floor(100*d.energy/k.capacity)+'%'
+ write('dashState',(touch?'闪避 ':'I 闪避 ')+textDash);write('guardState',(touch?'':'U ')+guard)
+ sys.classList.toggle('open',d.active);sys.classList.toggle('depleted',recovering)
+ sys.querySelector('b').style.transform='scaleX('+d.energy/k.capacity+')'
+ $('guard').classList.toggle('engaged',d.active)
+ $('dash').classList.toggle('engaged',d.age<.39)
+ $('dash').classList.toggle('spent',d.cooldown>0&&d.age>=.39||st.charge<k.cost||d.active)
+ $('guard').classList.toggle('spent',recovering)
+ if(st.rewinding||st.warpTime>=0)return
+ if(d.show>0){
+  const panel=$('reward')
+  panel.hidden=false
+  panel.querySelector('b').textContent=(d.reward==='parries'?'精准格挡':'精准闪避')+'　+'+d.amount
+  panel.querySelector('small').textContent='连击 ×'+Math.max(1,d.chain)+'　回充能量 · 武器降温'
+  panel.style.opacity=clamp(d.show*4)
+ }
  const boss=c.enemies.find(e=>e.chief)
- const warning=c.close>.3?'光弹来袭 · 翻滚':c.danger>.04?'敌机蓄能 · 横移躲避':boss?.guard?'护环合拢 · 等待开启':boss&&boss.age<2.38?'首领出现 · 按住开火':''
+ const b=threat(st)
+ const direction=b?['→','↗','↑','↖','←','↙','↓','↘'][(Math.round(Math.atan2(-b.dy,-b.dx)*4/PI)+8)%8]:''
+ const warning=b?direction+'　'+(b.eta>b.commit?'追踪':'来袭')+' '+b.eta.toFixed(2)+' s　'+(d.active?'护罩开启':b.eta<=.16?'精准时机':touch?'闪避 · 按住护罩':'I 闪避 · U 护罩'):
+  c.danger>.04?'敌机蓄能 · 准备横移':boss?.guard?'护环合拢 · 格挡反击':boss&&boss.age<2.38?'首领出现 · 按住开火':''
+ alarm.classList.toggle('now',!!b&&b.eta<=.4)
  if(warning){
   alarm.hidden=false
   write('alarm',warning)
-  alarm.classList.toggle('advice',c.close<=.3&&c.danger<=.04)
+  alarm.classList.toggle('advice',!b)
  }
  const e=c.enemies.find(e=>e.id===c.lock)
  if(!e||st.camera>=2)return
@@ -67,7 +92,12 @@ export function report(st,reason,p,receipt){
  const add=(tag,value)=>{const el=document.createElement(tag);el.textContent=value;box.append(el);return el}
  add('strong',String(st.score).padStart(6,'0'))
  const r=totals(st),summary='穿门 '+r.gates+'　击落 '+r.kills+'　收信 '+r.mail
- add('p',summary+'　最佳 '+p.bests[st.level])
+ add('p',summary+(st.practice?'':'　最佳 '+p.bests[st.level]))
+ add('p','精准闪避 '+r.evades+'　精准格挡 '+r.parries+'　最高 '+r.bestChain+' 连击　+'+r.defensePoints+' 分')
+ if(st.practice){
+  add('p','这次试飞的分数和材料不计入远征存档。')
+  return {headline:st.reach?'试飞完成':'试飞结束',overline:'ORBITAL POST   /   TEST FLIGHT',primary:st.reach?'返回机库':'重试本段',alt:'自动驾驶'}
+ }
  if(st.reach){
   if(receipt){
    const total=receipt.items[0],limit=total!==receipt.base+receipt.extra
@@ -93,7 +123,7 @@ export function report(st,reason,p,receipt){
  }else{
   add('p','第 '+(st.leg+1)+' 段要'+missionLine(st)+'。')
   if(st.path.spec.boss>=0&&!c.bossDown)add('p',bossNotes[st.path.spec.boss]+'松开加速，给首领战留出时间。')
-  if(reason==='hull')add('p','警示光弹接近时翻滚。连续穿过 5 座星门可恢复一格护盾。')
+  if(reason==='hull')add('p','光弹靠近时闪避或开护罩。连续穿过 5 座星门可恢复一格护盾。')
   add('p','重试本段会补满机体和护盾。之前的中继进度保留，本段掉落不入库。')
  }
  const headline=st.reach?m.name+' · 信已送达':reason==='hull'?'机体损毁':reason==='gates'?'星门不足':'未达到本段目标'

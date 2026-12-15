@@ -1,6 +1,8 @@
 import {T,V,PI,TAU,group,mesh,box,glowing,torus,tube,beam,loft,wing,flatMerge,metal,flare,sin,cos,canvasMap,labelPlane} from './lib.js'
 import {makeShip} from './ship.js'
-import {fleet,emitters} from './career.js'
+import {fleet,emitters,colors} from './career.js'
+import {hull} from './hulls.js'
+import {aegis,fittings} from './aegis.js'
 
 const graphite=metal(0x142131,.32,.66),slate=metal(0x46566a,.29,.73),chrome=metal(0xc6d6d9,.22,.71),
  porcelain=metal(0xe3ede4,.33,.41),glass=metal(0x10314a,.14,.72,{emissive:0x093348,emissiveIntensity:.58}),
@@ -109,7 +111,7 @@ function alternate(parent,index){
   jets.push({tail,glow})
  }
  flatMerge(main)
- return {root:body,wings,engines,update(t,boost,turn,speed,warp){
+ return {root:body,wings,engines,paint:[coat],update(t,boost,turn,speed,warp){
   for(const {g,s} of wings){g.rotation.z=s*(heavy?.037:.163)*(boost+.4)+turn*.063;g.rotation.y=s*boost*(heavy?.03:.22)}
   for(const {tail,glow} of jets){tail.scale.y=(1.27+3.4*boost+speed*.43)*(1+.08*cos(t*49));glow.scale.setScalar(2.87+boost*1.46)}
   beacons.forEach((lamp,j)=>lamp.material.opacity=.41+.64*sin(t*3.2+j)**12)
@@ -139,16 +141,38 @@ function fitEmitter(parent,weapon){
  return flatMerge(root)
 }
 export function makeFleet(parent){
- const root=group(parent),models=[],gear=[]
+ const root=group(parent),models=[],gear=[],field=aegis(parent,root),pins=fittings(root)
  let current=null,accessory=null,frame=0
- function select(index=0,weapon=0){
+ function build(index){
+  const model=index>2?hull(root,index,livery(index)):index?alternate(root,index):makeShip(root)
+  // Legacy variants share material instances. Tint a per-model copy, never
+  // the inventory master or another visible preview.
+  model.finishes=model.paint.map(original=>{
+   const clone=original.clone()
+   model.root.traverse(node=>{if(node.material===original)node.material=clone})
+   return {clone,original}
+  })
+  return model
+ }
+ function select(index=0,weapon=0,kit={}){
   frame=index
   if(current)current.root.visible=false
   if(accessory)accessory.visible=false
-  current=models[index]??=(index?alternate(root,index):makeShip(root))
+  current=models[index]??=build(index)
+  const tint=colors[kit.paint||0][1]
+  for(const {clone,original} of current.finishes){
+   if(tint)clone.color.set(tint)
+   else clone.color.copy(original.color)
+  }
   accessory=gear[weapon]??=fitEmitter(root,weapon)
   current.root.visible=accessory.visible=true
+  field.select(kit);pins(kit.frameRank||1,fleet[index])
  }
  select()
- return {root,select,get frame(){return frame},get engines(){return current.engines},get wings(){return current.wings},update(...args){current.update(...args)}}
+ return {root,select,get frame(){return frame},get family(){return fleet[frame].family},
+  get engines(){return current.engines},get wings(){return current.wings},
+  update(t,boost,turn,speed,warp,defense,inside=false){
+   current.update(t,boost,turn,speed,warp)
+   field.update(t,defense,inside)
+  }}
 }
